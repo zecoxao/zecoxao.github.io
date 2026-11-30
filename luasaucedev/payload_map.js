@@ -41,13 +41,13 @@ const payload_map = [
         toPort: 9021
     },
     {
-        displayTitle: "ps5-kstuff-lite",
+        displayTitle: "ps5-kstuff-ng",
         description: "FPKG enabler",
         fileName: "kstuff.elf",
         author: "sleirsgoevy, john-tornblom, EchoStretch, buzzer-re, BestPig, LightningMods, zecoxao",
-        projectSource: "https://github.com/EchoStretch/kstuff-lite",
-        binarySource: "https://github.com/EchoStretch/kstuff-lite/releases/tag/v1.11",
-        version: "1.11",
+        projectSource: "https://github.com/EchoStretch/kstuff-ng",
+        binarySource: "https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.00",
+        version: "1.00",
         supportedFirmwares: ["3.", "4.", "5."],
         toPort: 9021
     },
