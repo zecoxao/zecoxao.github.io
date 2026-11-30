@@ -59,8 +59,8 @@ const payload_map = [
         fileName: "kstuff.elf",
         author: "sleirsgoevy, john-tornblom, EchoStretch, buzzer-re, BestPig, LightningMods, zecoxao",
         projectSource: "https://github.com/EchoStretch/kstuff-ng",
-        binarySource: "https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.00",
-        version: "1.00",
+        binarySource: "https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.01",
+        version: "1.01",
         supportedFirmwares: ["3.", "4.", "5."],
         toPort: 9021
     },
