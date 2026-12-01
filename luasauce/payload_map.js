@@ -158,8 +158,8 @@ const payload_map = [
         fileName: "shadowmountplus.elf",
         author: "drakmor",
         projectSource: "https://github.com/drakmor/ShadowMountPlus/",
-        binarySource: "https://github.com/drakmor/ShadowMountPlus/releases/tag/1.7beta10",
-        version: "1.7beta10",
+        binarySource: "https://github.com/drakmor/ShadowMountPlus/commit/9655b9d8c757c2b937ccc36a89f0e391d299dcde",
+        version: "1.7beta12-7-g9655b9",
         toPort: 9021
     },
     {
