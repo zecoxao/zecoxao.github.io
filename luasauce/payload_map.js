@@ -87,7 +87,7 @@ const payload_map = [
         author: "aydencharles",
         projectSource: "",
         binarySource: "",
-        version: "0.0.10",
+        version: "1.0.0-beta2",
         toPort: 9021
     },
     {
@@ -129,7 +129,7 @@ const payload_map = [
         author: "john-tornblom",
         projectSource: "https://github.com/ps5-payload-dev/websrv",
         binarySource: "https://github.com/ps5-payload-dev/websrv/actions/runs/14318408868",
-        version: "0.22",
+        version: "0.34",
         toPort: 9021
     },
     {
@@ -149,7 +149,7 @@ const payload_map = [
         author: "john-tornblom",
         projectSource: "https://github.com/ps5-payload-dev/klogsrv",
         binarySource: "https://github.com/ps5-payload-dev/pacbrew-repo/actions/runs/14012252230",
-        version: "0.5.3",
+        version: "0.9",
         toPort: 9021
     },
     {
@@ -175,11 +175,11 @@ const payload_map = [
     {
         displayTitle: "ps5debug-NG",
         description: "OpenSource Debugger",
-        fileName: "ps5debug-NG_v1.3.0.elf",
+        fileName: "ps5debug-NG_v1.3.3.elf",
         author: "SiSTR0, ctn123, jogolden, OpenSourcereR-dev",
         projectSource: "https://github.com/OpenSourcereR-dev/ps5debug-NG",
         binarySource: "https://github.com/OpenSourcereR-dev/ps5debug-NG/releases/tag/1.3.0",
-        version: "1.2.5",
+        version: "1.3.3",
         supportedFirmwares: ["3.", "4.","5."],
         toPort: 9021
     },
@@ -201,7 +201,7 @@ const payload_map = [
         author: "TheFlow",
         projectSource: "https://github.com/ps5-linux/ps5-linux-loader/",
         binarySource: "https://github.com/ps5-linux/ps5-linux-loader/releases/tag/v2.3",
-        version: "2.3",
+        version: "2.5",
 		supportedFirmwares: ["3.","4.","5.","6.","7."],
         toPort: 9021
     },
@@ -223,7 +223,7 @@ const payload_map = [
         author: "PLK",
         projectSource: "https://github.com/itsPLK/ps5-payload-manager",
         binarySource: "https://github.com/itsPLK/ps5-payload-manager/releases/tag/v0.6.3",
-        version: "0.6.3",
+        version: "0.6.5",
 		supportedFirmwares: ["2.","3.","4.","5."],
         toPort: 9021
     },
@@ -254,7 +254,7 @@ const payload_map = [
         author: "john-tornblom",
         projectSource: "https://github.com/ps5-payload-dev/shsrv",
         binarySource: "https://github.com/ps5-payload-dev/pacbrew-repo/actions/runs/13686166926",
-        version: "0.13.1",
+        version: "0.20",
         toPort: 9021
     },
     {
@@ -316,6 +316,285 @@ const payload_map = [
         binarySource: "",
         version: "1.0",
         customAction: CUSTOM_ACTION_APPCACHE_REMOVE
+    },
+    {
+        displayTitle: "ftpsrv",
+        description: "FTP server.",
+        fileName: "ftpsrv.elf",
+        author: "",
+        projectSource: "",
+        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/ftpsrv_v0.22.elf",
+        version: "0.22",
+        toPort: 9021
+    },
+    {
+        displayTitle: "BFpilot",
+        description: "PS5 homebrew payload.",
+        fileName: "BFpilot.elf",
+        author: "",
+        projectSource: "",
+        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/BFpilot_v0.4.4.elf",
+        version: "0.4.4",
+        toPort: 9021
+    },
+    {
+        displayTitle: "CheatRunner",
+        description: "Game cheat manager/runner.",
+        fileName: "CheatRunner.elf",
+        author: "",
+        projectSource: "",
+        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/CheatRunner_v0.18.1.elf",
+        version: "0.18.1",
+        toPort: 9021
+    },
+    {
+        displayTitle: "LiveShell",
+        description: "Interactive shell.",
+        fileName: "LiveShell.elf",
+        author: "",
+        projectSource: "",
+        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/LiveShell_v1.7.0.elf",
+        version: "1.7.0",
+        toPort: 9021
+    },
+    {
+        displayTitle: "NeoEnabler",
+        description: "PS5 homebrew payload.",
+        fileName: "NeoEnabler.elf",
+        author: "",
+        projectSource: "",
+        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/NeoEnabler_0.7.0.elf",
+        version: "0.7.0",
+        toPort: 9021
+    },
+    {
+        displayTitle: "PKG-Manager",
+        description: "Install and manage PKG packages.",
+        fileName: "PKG-Manager.elf",
+        author: "",
+        projectSource: "",
+        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/PKG-Manager_v1.5.1.elf",
+        version: "1.5.1",
+        toPort: 9021
+    },
+    {
+        displayTitle: "PS5Save",
+        description: "Save data manager.",
+        fileName: "PS5Save.elf",
+        author: "",
+        projectSource: "",
+        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/PS5Save_v4.elf",
+        version: "4",
+        toPort: 9021
+    },
+    {
+        displayTitle: "PrefBar",
+        description: "PS5 homebrew payload.",
+        fileName: "PrefBar.elf",
+        author: "",
+        projectSource: "",
+        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/PrefBar_v0.3.1.elf",
+        version: "0.3.1",
+        toPort: 9021
+    },
+    {
+        displayTitle: "WebKit Autoloader Installer",
+        description: "Installs the WebKit autoloader.",
+        fileName: "WebKit-Autoloader-Installer.elf",
+        author: "",
+        projectSource: "",
+        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/WebKit-Autoloader-Installer_v0.8.4.elf",
+        version: "0.8.4",
+        toPort: 9021
+    },
+    {
+        displayTitle: "Welcome Hub Activator",
+        description: "PS5 homebrew payload.",
+        fileName: "WelcomeHubActivator.elf",
+        author: "",
+        projectSource: "",
+        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/WelcomeHubActivator_v1.2.0.elf",
+        version: "1.2.0",
+        toPort: 9021
+    },
+    {
+        displayTitle: "ftpsrv (drakmor NG)",
+        description: "FTP server (drakmor NG build).",
+        fileName: "ftpsrv-drakmor.elf",
+        author: "",
+        projectSource: "",
+        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/ftpsrv-drakmor_1.16-ng-stable.elf",
+        version: "1.16-ng-stable",
+        toPort: 9021
+    },
+    {
+        displayTitle: "garlic-savemgr",
+        description: "Save data manager.",
+        fileName: "garlic-savemgr.elf",
+        author: "",
+        projectSource: "",
+        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/garlic-savemgr_v2.0.elf",
+        version: "2.0",
+        toPort: 9021
+    },
+    {
+        displayTitle: "ps5-kstuff-lite",
+        description: "Lightweight kstuff kernel support payload.",
+        fileName: "kstuff-lite.elf",
+        author: "",
+        projectSource: "",
+        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/kstuff-lite_v1.11.elf",
+        version: "1.11"
+    },
+    {
+        displayTitle: "nanoDNS",
+        description: "Small DNS server.",
+        fileName: "nanoDNS.elf",
+        author: "",
+        projectSource: "",
+        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/nanoDNS_0.4.elf",
+        version: "0.4",
+        toPort: 9021
+    },
+    {
+        displayTitle: "orbit-play",
+        description: "Media player.",
+        fileName: "orbit-play-ps5.elf",
+        author: "",
+        projectSource: "",
+        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/orbit-play-ps5_v0.8.1.elf",
+        version: "0.8.1",
+        toPort: 9021
+    },
+    {
+        displayTitle: "ps-patch-system",
+        description: "System patcher.",
+        fileName: "ps-patch-system.elf",
+        author: "",
+        projectSource: "",
+        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/ps-patch-system_38108724867.elf",
+        version: "38108724867",
+        toPort: 9021
+    },
+    {
+        displayTitle: "ps4mount",
+        description: "Mounts PS4 content.",
+        fileName: "ps4mount.elf",
+        author: "",
+        projectSource: "",
+        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/ps4mount_v0.8.0.elf",
+        version: "0.8.0",
+        toPort: 9021
+    },
+    {
+        displayTitle: "PS5 App Dumper",
+        description: "Dumps installed apps/games.",
+        fileName: "ps5-app-dumper.elf",
+        author: "",
+        projectSource: "",
+        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/ps5-app-dumper_v2.10.elf",
+        version: "2.10",
+        toPort: 9021
+    },
+    {
+        displayTitle: "PS5 Date/Time Sync",
+        description: "Syncs system date and time.",
+        fileName: "ps5-date-time-sync.elf",
+        author: "",
+        projectSource: "",
+        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/ps5-date-time-sync_v1.0.0.elf",
+        version: "1.0.0",
+        toPort: 9021
+    },
+    {
+        displayTitle: "PS5 Disk Space Analyzer",
+        description: "Analyzes storage usage.",
+        fileName: "ps5-disk-space-analyzer.elf",
+        author: "",
+        projectSource: "",
+        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/ps5-disk-space-analyzer_v1.6.1.elf",
+        version: "1.6.1",
+        toPort: 9021
+    },
+    {
+        displayTitle: "PS5 Dump Forge",
+        description: "Dumping toolkit.",
+        fileName: "ps5-dump-forge.elf",
+        author: "",
+        projectSource: "",
+        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/ps5-dump-forge_v0.6.1.elf",
+        version: "0.6.1",
+        toPort: 9021
+    },
+    {
+        displayTitle: "PS5 Exporter",
+        description: "Exports data from the console.",
+        fileName: "ps5-exporter.elf",
+        author: "",
+        projectSource: "",
+        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/ps5-exporter_v0.3.1.elf",
+        version: "0.3.1",
+        toPort: 9021
+    },
+    {
+        displayTitle: "PS5 Home Assistant",
+        description: "Home Assistant integration.",
+        fileName: "ps5-homeassistant.elf",
+        author: "",
+        projectSource: "",
+        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/ps5-homeassistant_v0.3.0.elf",
+        version: "0.3.0",
+        toPort: 9021
+    },
+    {
+        displayTitle: "PS5 SMB Server",
+        description: "SMB file server.",
+        fileName: "ps5-smbd.elf",
+        author: "",
+        projectSource: "",
+        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/ps5-smbd_v0.3.0.elf",
+        version: "0.3.0",
+        toPort: 9021
+    },
+    {
+        displayTitle: "Web Browser (Fullscreen)",
+        description: "Fullscreen web browser.",
+        fileName: "ps5-web-browser-fullscreen.elf",
+        author: "",
+        projectSource: "",
+        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/ps5-web-browser-fullscreen_v0.1b.elf",
+        version: "0.1b",
+        toPort: 9021
+    },
+    {
+        displayTitle: "PS5 Web File Manager",
+        description: "Web-based file manager.",
+        fileName: "ps5-web-file-manager.elf",
+        author: "",
+        projectSource: "",
+        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/ps5-web-file-manager_v1.15.elf",
+        version: "1.15",
+        toPort: 9021
+    },
+    {
+        displayTitle: "ps5upload",
+        description: "Upload files to the console.",
+        fileName: "ps5upload.elf",
+        author: "",
+        projectSource: "",
+        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/ps5upload_v13.0.22.elf",
+        version: "13.0.22",
+        toPort: 9021
+    },
+    {
+        displayTitle: "zftpd",
+        description: "FTP server.",
+        fileName: "zftpd.elf",
+        author: "",
+        projectSource: "",
+        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/zftpd_v1.7.1.elf",
+        version: "1.7.1",
+        toPort: 9021
     }
 
 ];
