@@ -205,6 +205,16 @@ const payload_map = [
         toPort: 9021
     },
     {
+        displayTitle: "nexHEN",
+        description: "Homebrew enabler.",
+        fileName: "nexHEN-PS5.elf",
+        author: "ItsJokerZz",
+        projectSource: "https://github.com/ItsJokerZz/nexHEN",
+        binarySource: "https://github.com/ItsJokerZz/nexHEN/releases/download/v1.00/nexHEN-PS5.elf",
+        version: "1.00",
+        toPort: 9021
+    },
+    {
         displayTitle: "ps5debug-NG",
         description: "Debugger (NG build).",
         fileName: "ps5debug-NG_v1.3.3.elf",

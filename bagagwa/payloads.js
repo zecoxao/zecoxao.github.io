@@ -2,6 +2,7 @@
 window.PAYLOAD_TILES = [
     {"title": "etaHEN", "description": "AIO Homebrew enabler with etaHEN Toolbox, plugins, Kstuff, FTP and payload support. Beta 2.6", "name": "etaHEN.elf", "info": "etaHEN.elf - LightningMods", "key": "etahen"},
     {"title": "onionHEN", "description": "Homebrew enabler and Toolbox for jailbroken PS5 consoles, built on etaHEN. Version v1.0.0-beta2", "name": "OnionHEN.elf", "info": "OnionHEN.elf - aydencharles", "key": "onionhen"},
+    {"title": "nexHEN", "description": "Homebrew enabler. Version v1.00", "name": "nexHEN-PS5.elf", "info": "nexHEN-PS5.elf - ItsJokerZz", "key": "nexhen"},
     {"title": "ps5upload", "description": "Fast, reliable transfers from your computer to your PS5 (requires PC app). Version v13.0.22", "name": "ps5upload_v13.0.22.elf", "info": "ps5upload_v13.0.22.elf - phantomptr", "key": "ps5upload"},
     {"title": "WebKit Autoloader Installer", "description": "Installs WebKit Autoloader on the PS5 homescreen. Version v0.8.4", "name": "WebKit-Autoloader-Installer_v0.8.4.elf", "info": "WebKit-Autoloader-Installer_v0.8.4.elf - itsPLK", "key": "webkit-autoloader-installer"},
     {"title": "ps5debug-NG", "description": "PS5 debugger payload with a userland TCP wire-protocol server. Version 1.3.3", "name": "ps5debug-NG_1.3.3.elf", "info": "ps5debug-NG_1.3.3.elf - Pharaoh2k", "key": "ps5debug-ng"},
