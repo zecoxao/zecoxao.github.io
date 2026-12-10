@@ -38,6 +38,7 @@ window.PAYLOAD_TILES = [
     {"title": "Web Browser (Fullscreen)", "description": "Makes the PS5 browser run fullscreen. Version v0.1b", "name": "ps5-web-browser-fullscreen_v0.1b.elf", "info": "ps5-web-browser-fullscreen_v0.1b.elf - owendswang", "key": "ps5-web-browser-fullscreen"},
     {"title": "PS5 Web File Manager", "description": "Web-based file manager. Version v1.15", "name": "ps5-web-file-manager_v1.15.elf", "info": "ps5-web-file-manager_v1.15.elf - owendswang", "key": "ps5-web-file-manager"},
     {"title": "shsrv", "description": "Telnet shell server. Version v0.20", "name": "shsrv_v0.20.elf", "info": "shsrv_v0.20.elf - john-tornblom", "key": "shsrv"},
-    {"title": "websrv", "description": "Homebrew web server. Version v0.34", "name": "websrv_v0.34.elf", "info": "websrv_v0.34.elf - john-tornblom", "key": "websrv"}
+    {"title": "websrv", "description": "Homebrew web server. Version v0.34", "name": "websrv_v0.34.elf", "info": "websrv_v0.34.elf - john-tornblom", "key": "websrv"},
+    {"title": "ACTIVATE", "description": "Activates both testkit and devkit features by patching the kernel activation check (ioctl 0x40144401) in the .data segment. Firmware 13.60 only. Version v1.0.0", "name": "ACTIVATE.elf", "info": "ACTIVATE.elf - zecoxao", "key": "activate"}
 ];
 window.PAYLOAD_ART = { dir: "ui/", pfx: "btn-", on: true };
