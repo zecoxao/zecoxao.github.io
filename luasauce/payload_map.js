@@ -279,16 +279,6 @@ const payload_map = [
         toPort: 9021
     },
     {
-        displayTitle: "PS Play",
-        description: "Media player and streaming app. Web UI on port 9055.",
-        fileName: "psplay.elf",
-        author: "MounirHero",
-        projectSource: "",
-        binarySource: "",
-        version: "0.2.1",
-        toPort: 9021
-    },
-    {
         displayTitle: "ps5debug",
         description: "Debugger, open source version by DizzRL",
         fileName: "ps5debug_dizz.elf",
@@ -595,16 +585,6 @@ const payload_map = [
         projectSource: "https://github.com/phantomptr/ps5upload",
         binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/ps5upload_v13.0.22.elf",
         version: "13.0.22",
-        toPort: 9021
-    },
-    {
-        displayTitle: "zftpd",
-        description: "FTP server.",
-        fileName: "zftpd.elf",
-        author: "seregonwar",
-        projectSource: "https://github.com/seregonwar/zftpd",
-        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/zftpd_v1.7.1.elf",
-        version: "1.7.1",
         toPort: 9021
     }
 

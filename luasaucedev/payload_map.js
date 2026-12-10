@@ -502,16 +502,6 @@ const payload_map = [
         binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/ps5upload_v13.0.22.elf",
         version: "13.0.22",
         toPort: 9021
-    },
-    {
-        displayTitle: "zftpd",
-        description: "FTP server.",
-        fileName: "zftpd.elf",
-        author: "seregonwar",
-        projectSource: "https://github.com/seregonwar/zftpd",
-        binarySource: "https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/zftpd_v1.7.1.elf",
-        version: "1.7.1",
-        toPort: 9021
     }
 
 ];
