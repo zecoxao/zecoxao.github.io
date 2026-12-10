@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="zecoxao — multipurpose PS4 / PS5 exploit host. Pick your console and firmware.">
+<meta name="robots" content="noindex">
+<title>zecoxao — PS4 / PS5 Exploit Host</title>
+<style>
+  :root{
+    --bg:#060912; --bg2:#0b1020; --panel:#111a2e; --panel2:#0e1526;
+    --line:rgba(120,150,210,.16); --line-strong:rgba(120,150,210,.30);
+    --text:#e8edf7; --muted:#8e9ab4; --dim:#64708a;
+    --ps4:#2b8cff; --ps4-glow:rgba(43,140,255,.35);
+    --ps5:#8fb8ff; --ps5-glow:rgba(143,184,255,.30);
+    --others:#9aa6bf;
+    --radius:14px; --maxw:1120px;
+    font-synthesis:none;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--text); background:var(--bg);
+    background-image:
+      radial-gradient(1200px 600px at 20% -10%, rgba(43,140,255,.10), transparent 60%),
+      radial-gradient(1000px 520px at 85% 0%, rgba(143,184,255,.08), transparent 55%),
+      linear-gradient(180deg,#070b16 0%, #05070f 100%);
+    background-attachment:fixed;
+    min-height:100vh; line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit; text-decoration:none}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:clamp(28px,6vw,64px) clamp(16px,4vw,32px) 80px}
+
+  /* Header */
+  header{text-align:center; margin-bottom:clamp(28px,5vw,52px)}
+  .brand{
+    font-size:clamp(34px,8vw,64px); font-weight:800; letter-spacing:-.02em; line-height:1;
+    background:linear-gradient(120deg,#fff 0%, #bcd2ff 55%, #6ea4ff 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .brand .dot{color:var(--ps4); -webkit-text-fill-color:var(--ps4)}
+  .tagline{margin-top:12px; color:var(--muted); font-size:clamp(13px,2.4vw,16px); letter-spacing:.14em; text-transform:uppercase}
+
+  /* Search */
+  .search{max-width:460px; margin:26px auto 0; position:relative}
+  .search input{
+    width:100%; padding:13px 16px 13px 44px; font-size:15px; color:var(--text);
+    background:rgba(16,24,44,.75); border:1px solid var(--line-strong); border-radius:999px; outline:none;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  .search input::placeholder{color:var(--dim)}
+  .search input:focus{border-color:var(--ps4); box-shadow:0 0 0 4px var(--ps4-glow)}
+  .search svg{position:absolute; left:16px; top:50%; transform:translateY(-50%); width:18px; height:18px; fill:var(--dim)}
+
+  /* Console columns */
+  .consoles{display:grid; grid-template-columns:1fr 1fr; gap:clamp(16px,3vw,26px); margin-top:clamp(26px,4vw,40px)}
+  @media (max-width:820px){ .consoles{grid-template-columns:1fr} }
+
+  .col{
+    background:linear-gradient(180deg,var(--panel) 0%, var(--panel2) 100%);
+    border:1px solid var(--line); border-radius:var(--radius); padding:clamp(18px,3vw,26px);
+    position:relative; overflow:hidden;
+  }
+  .col::before{content:""; position:absolute; inset:0 0 auto 0; height:3px}
+  .col.ps4::before{background:linear-gradient(90deg,transparent,var(--ps4),transparent)}
+  .col.ps5::before{background:linear-gradient(90deg,transparent,var(--ps5),transparent)}
+  .col-head{display:flex; align-items:center; gap:12px; margin-bottom:18px}
+  .col-badge{
+    font-weight:800; font-size:15px; letter-spacing:.06em; padding:7px 13px; border-radius:9px;
+    border:1px solid var(--line-strong);
+  }
+  .ps4 .col-badge{color:#dcebff; background:rgba(43,140,255,.14); border-color:rgba(43,140,255,.4)}
+  .ps5 .col-badge{color:#eaf1ff; background:rgba(143,184,255,.12); border-color:rgba(143,184,255,.38)}
+  .col-sub{color:var(--muted); font-size:13px}
+
+  /* Host tile */
+  .hosts{display:flex; flex-direction:column; gap:10px}
+  .host{
+    background:rgba(9,14,26,.6); border:1px solid var(--line); border-radius:11px;
+    transition:border-color .18s, transform .18s, box-shadow .18s; overflow:hidden;
+  }
+  .host:hover{transform:translateY(-2px); border-color:var(--line-strong)}
+  .ps4 .host:hover{box-shadow:0 10px 30px -14px var(--ps4-glow)}
+  .ps5 .host:hover{box-shadow:0 10px 30px -14px var(--ps5-glow)}
+  .host-main{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px}
+  .host-name{font-weight:650; font-size:15.5px}
+  .host-name .arrow{opacity:0; margin-left:7px; transition:opacity .18s, transform .18s; display:inline-block}
+  .host:hover .host-name .arrow{opacity:.7; transform:translateX(3px)}
+  .host-fw{font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap;
+    border:1px solid var(--line); padding:3px 9px; border-radius:999px; background:rgba(0,0,0,.25)}
+  .variants{display:flex; flex-wrap:wrap; gap:6px; padding:0 16px 13px}
+  .variants a{
+    font-size:11.5px; color:var(--muted); padding:4px 10px; border-radius:7px;
+    background:rgba(120,150,210,.08); border:1px solid var(--line); transition:.15s;
+  }
+  .variants a:hover{color:var(--text); background:rgba(120,150,210,.18); border-color:var(--line-strong)}
+
+  /* Others */
+  .others{margin-top:clamp(22px,3.5vw,34px)}
+  .others-head{display:flex; align-items:baseline; gap:12px; margin:0 2px 16px}
+  .others-head h2{margin:0; font-size:15px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--others)}
+  .others-head span{color:var(--dim); font-size:12.5px}
+  .others-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:10px}
+  .chip{
+    display:flex; flex-direction:column; gap:3px; padding:13px 15px; border-radius:11px;
+    background:rgba(13,19,34,.6); border:1px solid var(--line); transition:.18s;
+  }
+  .chip:hover{transform:translateY(-2px); border-color:var(--line-strong); background:rgba(17,26,46,.8)}
+  .chip b{font-weight:650; font-size:14px}
+  .chip small{color:var(--dim); font-size:11.5px}
+
+  .empty{display:none; text-align:center; color:var(--dim); padding:40px 0; font-size:15px}
+
+  footer{margin-top:52px; text-align:center; color:var(--dim); font-size:13px; line-height:1.9}
+  footer a{color:var(--muted); border-bottom:1px solid var(--line); padding-bottom:1px}
+  footer a:hover{color:var(--ps5)}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">zecoxao<span class="dot">.</span></div>
+    <div class="tagline">PS4 &nbsp;/&nbsp; PS5 &nbsp;Exploit Host</div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+      <input id="filter" type="search" placeholder="Filter by name or firmware…" autocomplete="off" aria-label="Filter hosts">
+    </div>
+  </header>
+
+  <main>
+    <div class="consoles">
+      <!-- ===================== PS4 ===================== -->
+      <section class="col ps4" aria-labelledby="ps4h">
+        <div class="col-head">
+          <span class="col-badge" id="ps4h">PS4</span>
+          <span class="col-sub">PlayStation 4</span>
+        </div>
+        <div class="hosts">
+
+          <article class="host" data-search="poobs4 pOOBs4 9.00 ps4 boobs">
+            <a class="host-main" href="ps4/"><span class="host-name">pOOBs4<span class="arrow">→</span></span><span class="host-fw">9.00</span></a>
+            <div class="variants"><a href="boobs/">mirror</a></div>
+          </article>
+
+          <article class="host" data-search="quickhen 3.55 5.07 ftp loader uart payload">
+            <a class="host-main" href="FTP/"><span class="host-name">QuickHEN<span class="arrow">→</span></span><span class="host-fw">3.55 – 5.07</span></a>
+            <div class="variants"><a href="FTP/">FTP</a><a href="Loader/">Loader</a><a href="UART/">UART</a><a href="a/">payload</a></div>
+          </article>
+
+          <article class="host" data-search="proto ps4 7.00 7.02">
+            <a class="host-main" href="proto/"><span class="host-name">PS4 WebKit<span class="arrow">→</span></span><span class="host-fw">7.00 – 7.02</span></a>
+          </article>
+
+          <article class="host" data-search="bushigan poc uaf reuse">
+            <a class="host-main" href="bushigan/"><span class="host-name">Bushigan · POC<span class="arrow">→</span></span><span class="host-fw">UAF</span></a>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ===================== PS5 ===================== -->
+      <section class="col ps5" aria-labelledby="ps5h">
+        <div class="col-head">
+          <span class="col-badge" id="ps5h">PS5</span>
+          <span class="col-sub">PlayStation 5</span>
+        </div>
+        <div class="hosts">
+
+          <article class="host" data-search="ps5 kernel exploit 3.xx 4.xx jailbreak retail dev arcade">
+            <a class="host-main" href="ps5jb/"><span class="host-name">PS5 Kernel Exploit<span class="arrow">→</span></span><span class="host-fw">3.xx – 4.xx</span></a>
+            <div class="variants"><a href="ps5/">base</a><a href="ps5retail/">retail</a><a href="ps5dev/">dev</a><a href="ps5_dev/">dev&nbsp;2</a><a href="ps5arcade/">arcade</a></div>
+          </article>
+
+          <article class="host" data-search="umtx idlesauce kstack specter 1.xx 5.xx jailbreak retail">
+            <a class="host-main" href="idlesauce/"><span class="host-name">UMTX Jailbreak<span class="arrow">→</span></span><span class="host-fw">1.xx – 5.xx</span></a>
+            <div class="variants"><a href="idlesauceretail/">retail</a><a href="kstack/">kstack</a><a href="specter/">specter</a></div>
+          </article>
+
+          <article class="host" data-search="umtx2 luasauce 1.xx 5.xx jailbreak dev spoof">
+            <a class="host-main" href="luasauce/"><span class="host-name">UMTX2 Jailbreak<span class="arrow">→</span></span><span class="host-fw">1.xx – 5.xx</span></a>
+            <div class="variants"><a href="luasaucedev/">dev</a><a href="luasaucespoof/">spoof</a></div>
+          </article>
+
+          <article class="host" data-search="relapse bagagwa 7.00 13.60">
+            <a class="host-main" href="bagagwa/"><span class="host-name">Relapse<span class="arrow">→</span></span><span class="host-fw">7.00 – 13.60</span></a>
+            <div class="variants"><a href="bagagwa-dev/">dev</a></div>
+          </article>
+
+          <article class="host" data-search="poopsploit poops slopdev slopkit 7.00 12.00 test">
+            <a class="host-main" href="poops/"><span class="host-name">poopsploit<span class="arrow">→</span></span><span class="host-fw">7.00 – 12.00</span></a>
+            <div class="variants"><a href="slopdev/">dev</a><a href="slopkit2/">test</a></div>
+          </article>
+
+          <article class="host" data-search="etahen eta hen devkit 5.05 homebrew enabler">
+            <a class="host-main" href="ETAHEN/"><span class="host-name">etaHEN DevKit<span class="arrow">→</span></span><span class="host-fw">5.05</span></a>
+          </article>
+
+          <article class="host" data-search="ptype proto 0.85 elf loader">
+            <a class="host-main" href="ptype/"><span class="host-name">PS5 proto · ELF loader<span class="arrow">→</span></span><span class="host-fw">0.85</span></a>
+          </article>
+
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================== OTHERS ===================== -->
+    <section class="others" aria-labelledby="othh">
+      <div class="others-head">
+        <h2 id="othh">Others</h2>
+        <span>WebKit exploits &amp; entry points — console/firmware varies</span>
+      </div>
+      <div class="others-grid">
+        <a class="chip" href="angler/" data-search="angler cve-2025-43529 chained exploit probe"><b>angler</b><small>CVE-2025-43529 chain</small></a>
+        <a class="chip" href="arabpixel/" data-search="arabpixel webkitty webkit"><b>WebKitty</b><small>arabpixel</small></a>
+        <a class="chip" href="ntfargo/" data-search="ntfargo cve-2023-28205 uaf"><b>ntfargo</b><small>CVE-2023-28205 UAF</small></a>
+        <a class="chip" href="ntfonto/" data-search="ntfonto cssfontface exploit"><b>ntfonto</b><small>CSSFontFace UAF</small></a>
+        <a class="chip" href="ntfonto2/" data-search="ntfonto2 cssfontface exploit"><b>ntfonto 2</b><small>CSSFontFace UAF</small></a>
+        <a class="chip" href="psfree/" data-search="psfree webkit exploit"><b>PSFree</b><small>WebKit exploit</small></a>
+        <a class="chip" href="lapsus/" data-search="lapsus lapse exploit"><b>lapsus</b><small>exploit</small></a>
+        <a class="chip" href="DocumentFontLoader/" data-search="documentfontloader webkit primitive"><b>DocumentFontLoader</b><small>WebKit primitive</small></a>
+        <a class="chip" href="p2jb/" data-search="p2jb genuine u8 rw 1160"><b>p2jb</b><small>genuine-u8-rw-1160</small></a>
+        <a class="chip" href="afterglow/" data-search="afterglow"><b>afterglow</b><small>exploit</small></a>
+        <a class="chip" href="rawsteak/" data-search="rawsteak raw game"><b>rawsteak</b><small>RAW GAME</small></a>
+        <a class="chip" href="ntfusion/" data-search="ntfusion"><b>ntfusion</b><small>exploit</small></a>
+      </div>
+    </section>
+
+    <p class="empty" id="empty">No hosts match your filter.</p>
+  </main>
+
+  <footer>
+    <div>Writeup — <a href="writeup/">Glitching the “Almost” Perfect Code</a></div>
+    <div style="margin-top:6px">zecoxao · <span id="year"></span></div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var input = document.getElementById('filter');
+  var items = Array.prototype.slice.call(document.querySelectorAll('[data-search]'));
+  var empty = document.getElementById('empty');
+  var cols  = Array.prototype.slice.call(document.querySelectorAll('.consoles .col, .others'));
+
+  function apply(){
+    var q = input.value.trim().toLowerCase();
+    var anyVisible = false;
+    items.forEach(function(el){
+      var hit = !q || el.getAttribute('data-search').indexOf(q) !== -1
+                   || el.textContent.toLowerCase().indexOf(q) !== -1;
+      el.classList.toggle('hidden', !hit);
+      if(hit) anyVisible = true;
+    });
+    // hide a section whose items are all filtered out
+    cols.forEach(function(sec){
+      var vis = sec.querySelectorAll('[data-search]:not(.hidden)').length;
+      sec.classList.toggle('hidden', q && vis === 0);
+    });
+    empty.style.display = anyVisible ? 'none' : 'block';
+  }
+  input.addEventListener('input', apply);
+  document.getElementById('year').textContent = new Date().getFullYear();
+})();
+</script>
+</body>
+</html>
