@@ -1,5 +1,6 @@
 /* generated for Relapse - payload menu */
 window.PAYLOAD_TILES = [
+    {"title": "ps5-kstuff-lite", "description": "Kernel support payload / FPKG enabler. Version v1.11", "name": "kstuff-lite_v1.11.elf", "info": "kstuff-lite_v1.11.elf - EchoStretch", "key": "kstuff-lite"},
     {"title": "etaHEN", "description": "AIO Homebrew enabler with etaHEN Toolbox, plugins, Kstuff, FTP and payload support. Beta 2.6", "name": "etaHEN.elf", "info": "etaHEN.elf - LightningMods", "key": "etahen"},
     {"title": "onionHEN", "description": "Homebrew enabler and Toolbox for jailbroken PS5 consoles, built on etaHEN. Version v1.0.0-beta2", "name": "OnionHEN.elf", "info": "OnionHEN.elf - aydencharles", "key": "onionhen"},
     {"title": "nexHEN", "description": "Homebrew enabler. Version v1.00", "name": "nexHEN-PS5.elf", "info": "nexHEN-PS5.elf - ItsJokerZz", "key": "nexhen"},
@@ -38,7 +39,6 @@ window.PAYLOAD_TILES = [
     {"title": "Web Browser (Fullscreen)", "description": "Makes the PS5 browser run fullscreen. Version v0.1b", "name": "ps5-web-browser-fullscreen_v0.1b.elf", "info": "ps5-web-browser-fullscreen_v0.1b.elf - owendswang", "key": "ps5-web-browser-fullscreen"},
     {"title": "PS5 Web File Manager", "description": "Web-based file manager. Version v1.15", "name": "ps5-web-file-manager_v1.15.elf", "info": "ps5-web-file-manager_v1.15.elf - owendswang", "key": "ps5-web-file-manager"},
     {"title": "shsrv", "description": "Telnet shell server. Version v0.20", "name": "shsrv_v0.20.elf", "info": "shsrv_v0.20.elf - john-tornblom", "key": "shsrv"},
-    {"title": "websrv", "description": "Homebrew web server. Version v0.34", "name": "websrv_v0.34.elf", "info": "websrv_v0.34.elf - john-tornblom", "key": "websrv"},
-    {"title": "ACTIVATE", "description": "Activates both testkit and devkit features by patching the kernel activation check (ioctl 0x40144401) in the .data segment. Firmware 13.60 only. Version v1.0.0", "name": "ACTIVATE.elf", "info": "ACTIVATE.elf - zecoxao", "key": "activate"}
+    {"title": "websrv", "description": "Homebrew web server. Version v0.34", "name": "websrv_v0.34.elf", "info": "websrv_v0.34.elf - john-tornblom", "key": "websrv"}
 ];
 window.PAYLOAD_ART = { dir: "ui/", pfx: "btn-", on: true };
