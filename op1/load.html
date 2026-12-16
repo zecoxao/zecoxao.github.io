@@ -124,8 +124,14 @@
 
       /* On 14.04, core.js reads `slots` at module-import time and chain_afunix.js
          expects h1=1, repl=1, verbose=1, slots=5000000, primattempts=3 (from
-         saudid0s/1404hen). Inject them before ./js/jb.js loads, staying in the
-         hash when location.search is empty so cache.appcache keeps matching.
+         saudid0s/1404hen). strict=1 and probes=16 are added here as kernel-race
+         stability defaults: strict=1 gates the second aio_multi_delete on the
+         TCP teardown having begun (rejecting too-early suspends that double-free
+         a live entry and panic), and probes=16 walks the frozen worker into the
+         window instead of firing wherever it landed after presleep. Both are
+         overridable -- pass strict=0 / probes=<n> to sweep. Inject them before
+         ./js/jb.js loads, staying in the hash when location.search is empty so
+         cache.appcache keeps matching.
          Also supports an opt-in ?webhook=https://discord.com/api/webhooks/...
          (and optional &webhook_ck=1) parameter for capturing the full 14.04 log. */
       var fwMatch = /PlayStation\s+4[\/ ](\d+)\.(\d+)/.exec(navigator.userAgent);
@@ -216,6 +222,8 @@
           if (!q1404.has("verbose")) q1404.set("verbose", "1");
           if (!q1404.has("slots")) q1404.set("slots", "5000000");
           if (!q1404.has("primattempts")) q1404.set("primattempts", "3");
+          if (!q1404.has("strict")) q1404.set("strict", "1");
+          if (!q1404.has("probes")) q1404.set("probes", "16");
           var qs1404 = q1404.toString();
           window.__gr1404Query = qs1404;
           try {

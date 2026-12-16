@@ -19668,7 +19668,12 @@ function makeRpc(worker) {
         const PRE_SUSPEND_MS = params.has("presleep")
             ? parseInt(params.get("presleep"), 10) : 15;
 
-        const STRICT_TCP = params.get("strict") === "1";
+        // Default on (like ?wide): the second aio_multi_delete only commits
+        // once tcp_state has left ESTABLISHED, i.e. the worker's first delete
+        // has actually entered the socket teardown. This rejects too-early
+        // suspends that would double-free a still-live entry and panic. Pass
+        // ?strict=0 to fall back to the looser poll_err+worker-in-delete gate.
+        const STRICT_TCP = params.get("strict") !== "0";
         const YIELD_CAP = params.has("yields")
             ? parseInt(params.get("yields"), 10) : 64;
 
