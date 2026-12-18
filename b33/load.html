@@ -1,0 +1,404 @@
+﻿<!doctype html>
+<html lang="it" manifest="cache.appcache">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0d0b" />
+  <title>B33 GOLDHEN | Loader</title>
+  <script>
+  (function () {
+    var host = String(location.hostname || "").toLowerCase();
+    var official = host === "b33goldhen.github.io"
+      && location.pathname.indexOf("/b33goldhen/") === 0;
+    var githubPages = host === "github.io" || host.slice(-10) === ".github.io";
+    if (githubPages && !official) {
+      window.__B33_BLOCKED_COPY__ = true;
+      location.replace("https://b33goldhen.github.io/b33goldhen/");
+      return;
+    }
+    if (!official) return;
+    window.goatcounter = { path: function (path) { return location.host + path; } };
+    var script = document.createElement("script");
+    script.setAttribute("data-goatcounter", "https://b33goldhen.goatcounter.com/count");
+    script.async = true;
+    script.src = "https://gc.zgo.at/count.js";
+    document.head.appendChild(script);
+  })();
+  </script>
+  <style>
+    :root{color-scheme:dark;--bg:#0a0d0b;--panel:#111613;--line:#273128;--text:#eff4ed;--muted:#889288;--lime:#c8f079;--gold:#e4c96f;--mono:"Courier New",Courier,monospace;--sans:"Segoe UI",Arial,sans-serif}
+    *{box-sizing:border-box}html,body{min-height:100%;margin:0;background:var(--bg);color:var(--text);font:14px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+    body{min-height:100vh;background:radial-gradient(ellipse at 50% 45%,rgba(154,188,82,.10),transparent 43%),linear-gradient(135deg,#0b0f0c,#090c0a 65%,#0d100c)}
+    #brand{height:68px;padding:0 clamp(20px,5vw,70px);display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,.075);background:rgba(9,12,10,.78);font:10px var(--mono);letter-spacing:.16em;color:#aab3a9;text-transform:uppercase}
+    #brand .brand-mark{width:32px;height:32px;display:grid;place-items:center;border:1px solid rgba(200,240,121,.58);border-radius:9px 3px 9px 3px;color:var(--lime);font-weight:bold;transform:rotate(-5deg)}
+    #brand .brand-mark span{transform:rotate(5deg)}#brand b{color:var(--text);font-weight:600}#brand .brand-sep{margin-left:auto;color:#667066;font-size:8px}
+    #spin{position:fixed;top:calc(50% + 13px);left:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border:3px solid rgba(255,255,255,.09);border-top-color:var(--lime);border-radius:50%;animation:spin 1s linear infinite;box-shadow:0 0 24px rgba(200,240,121,.06)}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    #loader-hint{position:fixed;top:calc(50% + 61px);left:50%;width:min(440px,calc(100% - 44px));transform:translateX(-50%);text-align:center;color:#929b90;font:9px/1.8 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+    #msg{position:fixed;top:50%;left:0;right:0;transform:translateY(-50%);padding:0 26px;text-align:center;color:#ff8078;font:11px/1.8 var(--mono);letter-spacing:.11em;text-transform:uppercase;display:none}
+    #success{position:fixed;inset:68px 0 0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:15px;text-align:center;padding:24px}
+    #success-check{width:68px;height:68px;border-radius:20px 6px 20px 6px;background:var(--lime);display:grid;place-items:center;animation:popIn .42s cubic-bezier(.175,.885,.32,1.275) both;box-shadow:0 0 48px rgba(200,240,121,.13)}
+    #success-check svg{width:34px;height:34px;stroke:#0c1109;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+    #success-check svg polyline{stroke-dasharray:50;stroke-dashoffset:50;animation:drawCheck .35s ease .3s forwards}
+    #success-label{color:var(--lime);font-size:clamp(17px,3vw,23px);font-weight:700;letter-spacing:.13em;text-transform:uppercase;animation:fadeUp .4s ease .2s both}
+    #success-sub{color:#8f998e;font:9px var(--mono);letter-spacing:.17em;text-transform:uppercase;animation:fadeUp .4s ease .35s both}
+    @keyframes popIn{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes drawCheck{to{stroke-dashoffset:0}}@keyframes fadeUp{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:translateY(0)}}
+    #wrap{display:none;max-width:980px;margin:0 auto;padding:24px}
+    #result{display:none;margin:0 0 14px;padding:13px 15px;border:1px solid var(--line);border-radius:5px;font:bold 11px/1.6 var(--mono);letter-spacing:.08em;text-align:center;text-transform:uppercase}
+    #result.ok{border-color:rgba(200,240,121,.5);background:rgba(200,240,121,.08);color:var(--lime)}#result.bad{border-color:rgba(255,128,120,.45);background:rgba(255,128,120,.07);color:#ffaaa4}
+    #state,#out{display:none}.ok{color:var(--lime)}.bad{color:#ff8078}.warn{color:var(--gold)}code{color:#fff;background:#202820;padding:2px 4px;border-radius:3px}
+    body.done #spin,body.fail #spin,body.done #loader-hint,body.fail #loader-hint{display:none}
+    body.done #success{display:flex}body.fail #msg{display:block}
+    body.log #spin,body.log #msg,body.log #success,body.log #loader-hint{display:none}
+    body.log #wrap{display:block;margin:34px auto;padding:24px;background:rgba(15,20,16,.92);border:1px solid var(--line);border-radius:9px;box-shadow:0 25px 70px rgba(0,0,0,.24)}
+    body.log #result{display:block}
+    body.log #state{display:block;margin:0 0 12px;color:var(--lime);font:bold 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+    body.log #out{display:block;max-height:calc(100vh - 190px);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#090c0a;border:1px solid rgba(255,255,255,.07);border-radius:5px;padding:15px;color:#cad3c8;font:11px/1.6 var(--mono)}
+    @media(max-width:600px){#brand{height:60px;padding-inline:17px;font-size:9px}#brand .brand-sep{font-size:7px}body.log #wrap{margin:18px 12px;padding:16px}body.log #out{max-height:calc(100vh - 160px);font-size:10px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <header id="brand"><span class="brand-mark" aria-hidden="true"><span>B33</span></span><span>B33 <b>GOLDHEN</b></span><span class="brand-sep">PS4 HOST · 13.XX — 14.04</span></header>
+  <div id="spin" role="status" aria-label="Loader in esecuzione"></div>
+  <div id="loader-hint">Caricamento in corso · non ricaricare la pagina</div>
+  <div id="msg" role="alert">Riavvia la console</div>
+  <div id="success" role="status">
+    <div id="success-check" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="4,13 9,18 20,7" /></svg></div>
+    <div id="success-label">Avvio completato</div>
+    <div id="success-sub">B33 GOLDHEN · CONSOLE PRONTA</div>
+  </div>
+  <div id="wrap"><div id="result" role="status" aria-live="assertive"></div><div id="state"></div><div id="out"></div></div><script>
+      var launchParams = new URLSearchParams(location.search || location.hash.slice(1));
+      if (launchParams.get("launch") !== "1") {
+        window.__B33_RETURN_HOME__ = true;
+        location.replace("./index.html");
+      } else {
+        launchParams.delete("launch");
+        var cleanLaunchQuery = launchParams.toString();
+        try {
+          history.replaceState(
+            null,
+            "",
+            location.pathname + (location.search ? "?" : "#") + cleanLaunchQuery
+          );
+        } catch (e) {}
+      }
+      var rawQuery = location.search || location.hash.slice(1);
+      var urlParams = new URLSearchParams(rawQuery);
+      var payload = urlParams.get("payload");
+      if (payload === "hen" || payload === "goldhen") window.selectedPayload = payload;
+      var consoleModelLabels = { pro: "PS4 Pro", slim: "PS4 Slim", fat: "PS4 Fat" };
+      var consoleModel = consoleModelLabels[urlParams.get("model")] || "Non indicato";
+      var launchRecovery = null;
+      try {
+        var storedLaunch = localStorage.getItem("b33-goldhen-launch-status");
+        if (storedLaunch) {
+          var parsedLaunch = JSON.parse(storedLaunch);
+          var launchAge = Date.now() - Number(parsedLaunch.time);
+          if ((parsedLaunch.state === "started" || parsedLaunch.state === "launching")
+              && launchAge >= 0 && launchAge < 600000) {
+            launchRecovery = parsedLaunch;
+          }
+          localStorage.removeItem("b33-goldhen-launch-status");
+        }
+      } catch (e) { }
+      if (launchRecovery) {
+        window.__b33RecentLaunch = true;
+        document.body.className = "done";
+        var recoveredPayload = launchRecovery.payload === "hen" ? "HEN" : "GoldHEN";
+        document.getElementById("success-label").textContent =
+          launchRecovery.state === "started"
+            ? recoveredPayload + " avviato con successo" : "Avvio " + recoveredPayload + " in corso";
+        document.getElementById("success-sub").textContent =
+          launchRecovery.state === "started"
+            ? "B33 " + recoveredPayload.toUpperCase() + " · CONSOLE PRONTA"
+            : "B33 " + recoveredPayload.toUpperCase() + " · BROWSER RIAVVIATO DURANTE IL LANCIO";
+      }
+      var fwMatch = /PlayStation\s+4[\/ ](\d+)\.(\d+)/.exec(navigator.userAgent);
+      var proDmemManualExplicit = urlParams.get("pro_dmem_manual") === "1";
+      var proDmemManualAuto = urlParams.get("pro_dmem_auto") === "1";
+      var proDmemManualRequested = proDmemManualExplicit || proDmemManualAuto;
+      if (proDmemManualRequested) {
+        document.getElementById("loader-hint").textContent =
+          proDmemManualAuto
+            ? "AVVIO GOLDHEN PRO · test DMEM automatico in corso"
+            : "TEST DMEM PRO · nessuna memoria verrà liberata senza conferma esplicita";
+      }
+
+      // Automatic diagnostic collector: async only, never blocks the exploit.
+      // Runs on every PS4 firmware so a plain BOOT proves the page executed.
+      // Sink is ntfy (public ntfy instances) because ntfy.sh blocks browser
+      // origins and webhook.site anonymous tokens cap at 50 requests. Messages
+      // are fanned out to two independent ntfy instances with plain XHR POST
+      // (simple request, text/plain, no preflight). ntfy stores each message
+      // ~12h and caps one message at 4 KiB, so logs are split into 3200-char
+      // chunks. ?nolog=1 disables the collector.
+      var isOfficialB33Host = location.hostname === "b33goldhen.github.io"
+        && location.pathname.indexOf("/b33goldhen/") === 0;
+      var LOG_ON = isOfficialB33Host && urlParams.get("nolog") !== "1"
+        && !window.__B33_RETURN_HOME__;
+      var LOG_SINKS = [
+        "https://ntfy.envs.net/b33gh-logs-f978437c1aeb4847963c24a455991c86",
+        "https://ntfy.mzte.de/b33gh-logs-f978437c1aeb4847963c24a455991c86"
+      ];
+      var logRunId = Date.now().toString(36) + "-"
+        + Math.floor(Math.random() * 0xFFFFFF).toString(16);
+      window.__b33LogRunId = logRunId;
+      var logQueue = [], logSending = false;
+      var logSplit = function (text, maxLen) {
+        var parts = [], pos = 0;
+        while (pos < text.length) {
+          var end = Math.min(text.length, pos + maxLen);
+          if (end < text.length) {
+            var nl = text.lastIndexOf("\n", end);
+            if (nl > pos + 300) end = nl + 1;
+          }
+          parts.push(text.slice(pos, end));
+          pos = end;
+        }
+        return parts.length ? parts : [""];
+      };
+      var logBeacon = function (label, text) {
+        if (!LOG_ON) return;
+        try {
+          var btxt = String(text == null ? "" : text);
+          if (btxt.length > 800) btxt = btxt.slice(0, 800);
+          logEnqueue(label, btxt);
+        } catch (e) {}
+      };
+      window.__b33LogBeacon = logBeacon;
+      var logPump = function () {
+        if (logSending || !logQueue.length) return;
+        var msg = logQueue.shift();
+        logSending = true;
+        var done = false;
+        var finish = function () {
+          if (done) return;
+          done = true;
+          logSending = false;
+          setTimeout(logPump, 200);
+        };
+        try {
+          var lx = new XMLHttpRequest();
+          lx.open("POST", msg.url, true);
+          lx.timeout = 8000;
+          lx.onloadend = finish;
+          lx.onerror = finish;
+          lx.ontimeout = finish;
+          lx.send(msg.body);
+        } catch (e) {
+          finish();
+        }
+      };
+      var logEnqueue = function (label, text) {
+        if (!LOG_ON) return;
+        try {
+          text = String(text == null ? "" : text);
+          if (text.length > 30000)
+            text = text.slice(0, 6000) + "\n...[TRUNCATED " + (text.length - 30000)
+                 + " chars]...\n" + text.slice(-24000);
+          var parts = logSplit(text, 3200);
+          for (var li = 0; li < parts.length; li++) {
+            var btxt = "[B33LOG " + logRunId + " " + (li + 1) + "/" + parts.length + "] "
+              + label + "\n" + parts[li];
+            for (var si = 0; si < LOG_SINKS.length; si++)
+              logQueue.push({ url: LOG_SINKS[si], body: btxt });
+          }
+          logPump();
+        } catch (e) {}
+      };
+      window.__b33LogEnqueue = logEnqueue;
+      var logErrCount = 0;
+      if (LOG_ON && fwMatch) {
+        window.addEventListener("error", function (ev) {
+          if (logErrCount++ > 20) return;
+          logEnqueue("WIN-ERROR", ((ev && ev.message) || "unknown")
+            + (ev && ev.filename ? " @" + ev.filename + ":" + ev.lineno : ""));
+        });
+        window.addEventListener("unhandledrejection", function (ev) {
+          if (logErrCount++ > 20) return;
+          var rr = ev && ev.reason;
+          logEnqueue("UNHANDLED-REJECTION", (rr && (rr.stack || rr.message)) || String(rr));
+        });
+        logEnqueue("BOOT", "UA: " + navigator.userAgent
+          + "\nURL: " + location.pathname
+          + "\nConsole model (manual): " + consoleModel
+          + "\nPro DMEM manual test requested: " + (proDmemManualRequested ? "1" : "0")
+          + "\nPro DMEM route: " + (proDmemManualAuto ? "automatic Pro 14.04 GoldHEN" : (proDmemManualExplicit ? "explicit" : "normal"))
+          + "\nPayload: " + (payload || "default")
+          + "\nOnline: " + (navigator.onLine === false ? "0" : "1"));
+        logBeacon("BOOT-BEACON", "UA: " + navigator.userAgent
+          + " | URL: " + location.pathname
+          + " | Console model (manual): " + consoleModel
+          + " | Payload: " + (payload || "default"));
+      }
+
+      /* On 14.04, core.js reads `slots` at module-import time and chain_afunix.js
+         expects h1=1, repl=1, verbose=1, slots=5000000, and 3 attempts by default
+         (4 on Pro after a safe miss or verified carrier restore). Inject
+         them before ./js/jb.js loads, staying in the
+         hash when location.search is empty so cache.appcache keeps matching.
+         Every 14.04 run automatically sends a compact technical diagnostic log
+         to the B33 log collector; ?nolog=1 disables that. The optional
+         ?webhook=https://discord.com/api/webhooks/... (and &webhook_ck=1)
+         still mirrors the same log to Discord. */
+      if (fwMatch) {
+        var fwMinor = parseInt(fwMatch[2], 16).toString(16);
+        if (fwMinor.length < 2) fwMinor = "0" + fwMinor;
+        if (fwMatch[1] + "." + fwMinor === "14.04") {
+          var whParam = urlParams.get("webhook");
+          var whCk = urlParams.get("webhook_ck") === "1";
+          if (!whParam && location.search && location.hash) {
+            try {
+              var hp = new URLSearchParams(location.hash.slice(1));
+              whParam = hp.get("webhook");
+              if (!whCk) whCk = hp.get("webhook_ck") === "1";
+            } catch (e) {}
+          }
+          var whRe = /^https:\/\/(?:(?:ptb|canary)\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[A-Za-z0-9._-]+(?:\?thread_id=\d+)?$/;
+          var discordSend = null;
+          if (whParam && whRe.test(whParam)) {
+            discordSend = (function (whUrl) {
+              return function (content, fileText, fileName, sync) {
+                var text = String(content || "PS4 14.04 log").slice(0, 1950);
+                var fd = null;
+                try {
+                  fd = new FormData();
+                  fd.append("payload_json", JSON.stringify({ content: text }));
+                  if (fileText != null && fileText !== "") {
+                    fd.append(
+                      "files[0]",
+                      new Blob([String(fileText)], { type: "text/plain" }),
+                      fileName || "ps4-1404-log.txt"
+                    );
+                  }
+                } catch (e) { fd = null; }
+                if (!fd) return sync ? undefined : Promise.resolve(false);
+                if (sync) {
+                  try {
+                    var sx = new XMLHttpRequest();
+                    sx.open("POST", whUrl, false);
+                    sx.send(fd);
+                  } catch (e) {}
+                  return;
+                }
+                return new Promise(function (resolve) {
+                  var done = false;
+                  var finish = function (ok) {
+                    if (done) return;
+                    done = true;
+                    resolve(ok);
+                  };
+                  var timer = setTimeout(function () { finish(false); }, 5000);
+                  if (typeof fetch === "function") {
+                    try {
+                      fetch(whUrl, { method: "POST", mode: "no-cors", body: fd })
+                        .then(function () { clearTimeout(timer); finish(true); })
+                        .catch(function () { clearTimeout(timer); finish(false); });
+                      return;
+                    } catch (e) {}
+                  }
+                  try {
+                    var ax = new XMLHttpRequest();
+                    ax.open("POST", whUrl, true);
+                    ax.timeout = 5000;
+                    ax.onloadend = function () { clearTimeout(timer); finish(true); };
+                    ax.onerror = function () { clearTimeout(timer); finish(false); };
+                    ax.ontimeout = function () { clearTimeout(timer); finish(false); };
+                    ax.send(fd);
+                  } catch (e) {
+                    clearTimeout(timer);
+                    finish(false);
+                  }
+                });
+              };
+            })(whParam);
+          }
+
+          window.__gr1404WebhookCk = !!(LOG_ON || (discordSend && whCk));
+          if (LOG_ON || discordSend) {
+            window.__grSendWebhook = function (content, fileText, fileName, sync) {
+              if (LOG_ON) {
+                var body = String(content == null ? "" : content);
+                if (fileText != null && fileText !== "")
+                  body += "\n--- FILE " + String(fileName || "log.txt") + " ---\n"
+                        + String(fileText);
+                logEnqueue("PS4 14.04 file=" + String(fileName || "-")
+                  + " sync=" + (sync ? "1" : "0"), body);
+              }
+              if (discordSend) {
+                try { discordSend(content, fileText, fileName, !!(sync && whCk)); }
+                catch (e) {}
+              }
+              return true;
+            };
+          }
+
+          var origParams = new URLSearchParams(rawQuery);
+          origParams.delete("webhook");
+          origParams.delete("webhook_ck");
+          var origQs = origParams.toString();
+          var origUrl = location.pathname + (origQs ? ((location.search ? "?" : "#") + origQs) : "");
+
+          var q1404 = new URLSearchParams(rawQuery);
+          q1404.delete("webhook");
+          q1404.delete("webhook_ck");
+          if (!q1404.has("h1")) q1404.set("h1", "1");
+          if (!q1404.has("repl")) q1404.set("repl", "1");
+          if (!q1404.has("verbose")) q1404.set("verbose", "1");
+          if (!q1404.has("slots")) q1404.set("slots", "5000000");
+          if (!q1404.has("primattempts"))
+            q1404.set("primattempts", q1404.get("model") === "pro" ? "4" : "3");
+          var qs1404 = q1404.toString();
+          window.__gr1404Query = qs1404;
+          try {
+            history.replaceState(
+              null,
+              "",
+              location.pathname + (location.search ? "?" : "#") + qs1404
+            );
+          } catch (e) {
+            window.__gr1404ReplaceErr = String((e && e.message) || e);
+          }
+          if (location.search.indexOf("slots=") < 0 && location.hash.indexOf("slots=") < 0) {
+            try { location.hash = qs1404; } catch (e) {}
+          }
+          window.__cleanBar = function () {
+            try { history.replaceState(null, "", origUrl); } catch (e) {}
+          };
+        }
+      }
+
+      function loaderError() {
+        document.body.className = "fail";
+        var m = "Loader files unavailable. Reconnect Wi-Fi and reload index.html to refresh the cache.";
+        document.getElementById("msg").textContent = m;
+        if (typeof window.__grSendWebhook === "function") {
+          try {
+            window.__grSendWebhook(
+              "PS4 14.04 | FAIL | loaderError (./js/jb.js failed to load)",
+              "UA: " + navigator.userAgent + "\nError: " + m,
+              "ps4-1404-loader-error.txt",
+              false
+            );
+          } catch (e) {}
+        } else if (typeof window.__b33LogEnqueue === "function") {
+          try {
+            window.__b33LogEnqueue("LOADER-ERROR", "UA: " + navigator.userAgent + "\nError: " + m);
+          } catch (e) {}
+        }
+      }
+    </script>
+    <script>
+      if (!window.__B33_BLOCKED_COPY__ && !window.__b33RecentLaunch
+          && !window.__B33_RETURN_HOME__) {
+        var jbModuleScript = document.createElement("script");
+        jbModuleScript.type = "module";
+        jbModuleScript.src = "./js/jb.js";
+        jbModuleScript.onerror = loaderError;
+        document.body.appendChild(jbModuleScript);
+      }
+    </script>
+  </body>
+</html>
