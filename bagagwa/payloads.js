@@ -18,6 +18,7 @@ window.PAYLOAD_TILES = [
     {"title": "ShadowMountPlus", "description": "Fully automated background Auto-Mounter for jailbroken PS5 consoles. Version 1.7beta12-7-g9655b9", "name": "ShadowMountPlus_1.7beta12-7-g9655b9.elf", "info": "ShadowMountPlus_1.7beta12-7-g9655b9.elf - drakmor", "key": "shadowmountplus"},
     {"title": "BackPork", "description": "Restore/backport helper. Version 0.1", "name": "BackPork_0.1.elf", "info": "BackPork_0.1.elf - MeilleurCochon", "key": "backpork"},
     {"title": "BFpilot", "description": "PS5 homebrew payload. Version v0.4.4", "name": "BFpilot_v0.4.4.elf", "info": "BFpilot_v0.4.4.elf - ItsBlurf", "key": "bfpilot"},
+    {"title": "PoorDS4", "description": "Use a wireless DualShock 4 in native PS5 games and homebrew. Version v0.2.0", "name": "PoorDS4_v0.2.0.elf", "info": "PoorDS4_v0.2.0.elf - ItsBlurf", "key": "poords4"},
     {"title": "LiveShell", "description": "Animated video wallpapers for the home screen. Version v1.7.0", "name": "LiveShell_v1.7.0.elf", "info": "LiveShell_v1.7.0.elf - ZiZc3", "key": "liveshell"},
     {"title": "NeoEnabler", "description": "Enables PS4 Pro patches for unsupported games. Version 0.7.0", "name": "NeoEnabler_0.7.0.elf", "info": "NeoEnabler_0.7.0.elf - gasb07", "key": "neoenabler"},
     {"title": "PS5Save", "description": "USB save backup utility. Version v4", "name": "PS5Save_v4.elf", "info": "PS5Save_v4.elf - heni0xyz", "key": "ps5save"},
