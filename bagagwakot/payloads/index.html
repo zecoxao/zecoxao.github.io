@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>PS5 Payload Menu</title>
+<script>var jbHop=(location.search.match(/[?&]jb=([^&]+)/)||[])[1];if(jbHop)document.documentElement.style.visibility='hidden';</script>
+<style>
+*{box-sizing:border-box}
+body{background:#0a0a0c;color:#e8e8ec;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;margin:0;padding:16px;min-height:100vh}
+h1{font-size:1.4em;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin:8px 0 2px;color:#e8e8ec}
+.sub{color:#6b6b78;margin:0 0 16px;font-size:13px;font-weight:normal;line-height:1.5}
+#status{position:-webkit-sticky;position:sticky;top:0;background:rgba(19,19,22,.95);border:1px solid #1e1e24;border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:13px;min-height:20px;z-index:2;color:#6b6b78}
+#status.err{border-color:#f87171;color:#f87171}
+#host-bar{background:#131316;border:1px solid #1e1e24;border-radius:12px;padding:14px 16px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#host-bar label{font-size:13px;color:#6b6b78;white-space:nowrap}
+#host-bar input{background:#0a0a0c;border:1px solid #2a2a34;border-radius:8px;color:#e8e8ec;padding:8px 12px;font-size:14px;font-family:ui-monospace,monospace;flex:1;min-width:140px;outline:none;transition:border-color .2s}
+#host-bar input:focus{border-color:#7c6aef}
+#host-bar .hint{font-size:11px;color:#4a4a58;width:100%}
+#qr-section{position:fixed;bottom:12px;right:12px;background:rgba(19,19,22,.88);border:1px solid #1e1e24;border-radius:8px;padding:6px;text-align:center;z-index:10;opacity:.65;transition:opacity .2s}
+#qr-section:hover{opacity:1}
+#qr-section p{color:#6b6b78;font-size:9px;margin:0 0 3px;line-height:1.2}
+#qr-canvas{background:#fff;border-radius:3px;padding:3px;display:inline-block}
+#qr-canvas canvas{display:block;width:72px!important;height:72px!important}
+#qr-url{display:none}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+a.btn{display:block;width:100%;text-align:left;background:#131316;border:1px solid #1e1e24;border-radius:12px;color:#e8e8ec;padding:14px 16px;cursor:pointer;-webkit-transition:border-color .2s,box-shadow .2s,background .2s,-webkit-transform .1s;transition:border-color .2s,box-shadow .2s,background .2s,transform .1s;font:inherit;text-decoration:none;outline:none}
+a.btn:hover,a.btn:focus{-webkit-transform:translateY(-1px);transform:translateY(-1px);border-color:#7c6aef;background:#16151f;box-shadow:0 0 0 1px #7c6aef,0 4px 24px rgba(124,106,239,.25)}
+a.btn.ctl-focus{-webkit-transform:translateY(-1px);transform:translateY(-1px);border-color:#7c6aef;background:#16151f;box-shadow:0 0 0 1px #7c6aef,0 4px 24px rgba(124,106,239,.25)}
+a.btn:active{-webkit-transform:translateY(0);transform:translateY(0)}
+.t{display:block;font-size:15px;font-weight:600;color:#e8e8ec}
+.d{color:#6b6b78;font-size:13px;margin:5px 0;display:block;line-height:1.4}
+.i{color:#7c6aef;font-size:12px;display:block;opacity:.8}
+.sent{border-color:#34d399!important;box-shadow:0 0 0 1px #34d399,0 4px 24px rgba(52,211,153,.2)!important}
+.err{border-color:#f87171!important}
+.nojs{text-align:center;padding:2em 1.5em;color:#f87171;font-size:1em;line-height:1.6}
+.nojs strong{display:block;font-size:1.2em;margin-bottom:.5em}
+.nojs .path{color:#e8e8ec;font-size:.85em;margin-top:.75em}
+.mode-tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:4px;margin-left:8px;vertical-align:middle}
+.mode-local{background:#1a2332;color:#60a5fa;border:1px solid #2563eb}
+.mode-remote{background:#1a2318;color:#4ade80;border:1px solid #16a34a}
+</style>
+</head>
+<body>
+<noscript>
+  <div class="nojs">
+    <strong>JavaScript is disabled!</strong>
+    Go to Settings &gt; System &gt; Web Browser &gt; Enable JavaScript, then come back.
+    <div class="path">Settings &rarr; System &rarr; Web Browser &rarr; JavaScript &rarr; On</div>
+  </div>
+</noscript>
+<h1>Payloads <span id="mode-tag" class="mode-tag" style="display:none"></span></h1>
+<p class="sub" id="subtitle"></p>
+<div id="host-bar" style="display:none">
+  <label for="ps5-ip">PS5 IP address:</label>
+  <input type="text" id="ps5-ip" placeholder="192.168.x.x" autocomplete="off" spellcheck="false" inputmode="decimal">
+  <div class="hint">Your PS5's local IP — find it in Settings → Network → View Connection Status</div>
+</div>
+<div id="qr-section" style="display:none">
+  <p>Phone remote</p>
+  <div id="qr-canvas"></div>
+  <div id="qr-url"></div>
+</div>
+<div id="status">loading payload list…</div>
+<div id="list"></div>
+<script src="qrcode.min.js"></script>
+<script>
+(function () {
+  var isPS5 = /PlayStation 5\//.test(navigator.userAgent);
+
+  /* http-force redirect removed for HTTPS GitHub Pages */
+
+  window.addEventListener('pageshow', function(e){ if(e.persisted) document.documentElement.style.visibility=''; });
+
+  var statusEl = document.getElementById('status');
+  var listEl = document.getElementById('list');
+  var hostBar = document.getElementById('host-bar');
+  var ipInput = document.getElementById('ps5-ip');
+  var modeTag = document.getElementById('mode-tag');
+  var subtitle = document.getElementById('subtitle');
+  var qrSection = document.getElementById('qr-section');
+
+  // Always show QR code
+  qrSection.style.display = '';
+  generateQR();
+
+  if (isPS5) {
+    modeTag.textContent = 'LOCAL';
+    modeTag.className = 'mode-tag mode-local';
+    modeTag.style.display = '';
+    subtitle.textContent = 'Checking if jailbreak is active…';
+    // Probe elfldr — if not running, redirect to wobkot first
+    var probeCtrl = new AbortController();
+    var probeTimer = setTimeout(function(){ probeCtrl.abort(); }, 2000);
+    fetch('http://127.0.0.1:9021/', {mode:'no-cors', signal:probeCtrl.signal})
+      .then(function(){
+        clearTimeout(probeTimer);
+        subtitle.textContent = 'Jailbreak active. Clicking a payload tells the loader on this console to pull it from this server.';
+      })
+      .catch(function(){
+        clearTimeout(probeTimer);
+        location.replace('/bagagwakot/wobkot/?return=payloads');
+      });
+  } else {
+    modeTag.textContent = 'REMOTE';
+    modeTag.className = 'mode-tag mode-remote';
+    modeTag.style.display = '';
+    subtitle.textContent = 'Send payloads to your PS5 over the network. Enter your PS5\'s local IP below — elfldr must be running (port 9021).';
+    hostBar.style.display = '';
+    // Restore saved IP
+    try { var saved = localStorage.getItem('ps5_ip'); if (saved) ipInput.value = saved; } catch (e) {}
+    ipInput.addEventListener('input', function () {
+      try { localStorage.setItem('ps5_ip', ipInput.value.trim()); } catch (e) {}
+    });
+  }
+
+  function getElfldrHost() {
+    if (isPS5) return '127.0.0.1';
+    var ip = ipInput.value.trim();
+    if (!ip) return null;
+    return ip;
+  }
+
+  var m = navigator.userAgent.match(/PlayStation 5\/([\d.]+)/);
+  var fw = m ? m[1] : null;
+
+  fetch('payload_map.js', {cache: 'no-store'})
+    .then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    })
+    .then(function (src) {
+      var payload_map = new Function(src + '; return payload_map;')();
+      if (!payload_map) throw new Error('map did not define payload_map');
+
+      var pop = ['pldmgr.elf','shadowmountplus.elf','kstuff-lite.elf','etaHEN.elf','webkit-autoloader-installer.elf','install-prospero-store.elf','install_y2jb_relapse_basic.elf','PKG-Manager_v1.4.1.elf','elf-arsenal.elf','payloadhost-install.elf','ps5upload_v5.41.0.elf','onionhen.elf','relapse-install.elf','ftpsrv-ps5.elf','etaHEN-2.5B.bin','CheatRunner_v0.17.1.elf','relapse-direct-install.elf','ps5-linux-loader-13.60.elf','byepervisor_reborn.elf','websrv-ps5.elf','ftpsrv-drakmor_1.16-ng-stable.elf','zftpd_v1.6.0.elf','Lapy-JB-Daemon_v1.2.elf','autoldr-install.elf','PoorDS4rc51.elf','garlic-savemgr.elf','ps5debug-NG_1.3.2.elf','rp-get-pin.elf','ps5-linux-loader.elf','ps5debug_v1.0b5.elf','ps5-app-dumper_v2.00.elf','klogsrv-ps5.elf','yenyen-install.elf','poopicker-install.elf','ps5debug_dizz.elf','PoorDS4-status.elf','shsrv-ps5.elf','gdbsrv-ps5.elf','PoorDS4-stop.elf','ps5-hen.elf','byepervisor.elf','ps5-versions.elf','libhijacker-game-patch.v1.160.elf'];
+      var rows = payload_map.filter(function (p) { return p && p.fileName && !p.customAction; })
+        .filter(function (p) { return !p.supportedFirmwares || !fw || p.supportedFirmwares.some(function (x) { return fw.indexOf(x) === 0; }); });
+      rows.sort(function (a, b) { var ai = pop.indexOf(a.fileName), bi = pop.indexOf(b.fileName); if (ai < 0) ai = 9999; if (bi < 0) bi = 9999; return ai - bi; });
+
+      statusEl.textContent = fw
+        ? ('Firmware ' + fw + ' — ' + rows.length + ' payloads available.')
+        : (rows.length + ' payloads available.' + (isPS5 ? '' : ' Firmware filtering requires PS5 browser.'));
+      if (!rows.length) statusEl.textContent += ' None match this console.';
+
+      for (var n = 0; n < rows.length; n++) {
+        (function (p) {
+          var b = document.createElement('a');
+          b.className = 'btn';
+          b.href = '#';
+          b.tabIndex = 0;
+          var t = document.createElement('span'); t.className = 't'; t.textContent = p.displayTitle;
+          var d = document.createElement('span'); d.className = 'd'; d.textContent = p.description || '';
+          var i = document.createElement('span'); i.className = 'i';
+          i.textContent = 'v' + p.version + ' \xb7 ' + p.author;
+          b.appendChild(t); b.appendChild(d); b.appendChild(i);
+          function send(ev) {
+            if (ev && ev.preventDefault) ev.preventDefault();
+            var host = getElfldrHost();
+            if (!host) {
+              statusEl.className = 'err';
+              statusEl.textContent = 'Enter your PS5\'s IP address above first.';
+              ipInput.focus();
+              return;
+            }
+            b.className = 'btn';
+            statusEl.className = '';
+            statusEl.textContent = p.displayTitle + ': sending to ' + host + '…';
+            var payloadUrl = location.origin + '/bagagwakot/payloads/payloads/' + encodeURIComponent(p.fileName);
+            fetch('http://' + host + ':9021/x?uri=' + encodeURIComponent(payloadUrl),
+                  {mode: 'cors', cache: 'no-store'})
+              .then(function () {
+                b.className = 'btn sent';
+                statusEl.textContent = p.displayTitle + ': sent to ' + host + ' — if it does not start, the exploit may not be finished.';
+              })
+              .catch(function (e) {
+                b.className = 'btn err';
+                statusEl.className = 'err';
+                statusEl.textContent = p.displayTitle + ': failed (' + e + ') — is elfldr running on ' + host + ':9021?';
+              });
+          }
+          b.addEventListener('click', send);
+          b.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') send(ev); });
+          listEl.appendChild(b);
+        })(rows[n]);
+      }
+      if (jbHop) setTimeout(function(){ history.replaceState(null,'',location.pathname); location.href = '/bagagwakot/' + jbHop + '/'; }, 300);
+    })
+    .catch(function (e) {
+      statusEl.className = 'err';
+      statusEl.textContent = 'failed to load payload list: ' + e;
+      if (jbHop) setTimeout(function(){ history.replaceState(null,'',location.pathname); location.href = '/bagagwakot/' + jbHop + '/'; }, 300);
+    });
+
+  // Controller/keyboard nav
+  (function () {
+    var idx = -1;
+    function btns() { return Array.prototype.slice.call(document.querySelectorAll('a.btn')); }
+    function show(i) {
+      var bs = btns();
+      if (!bs.length) return;
+      if (i < 0) i = bs.length - 1;
+      if (i >= bs.length) i = 0;
+      idx = i;
+      for (var n = 0; n < bs.length; n++) bs[n].classList.toggle('ctl-focus', n === idx);
+      try { bs[idx].scrollIntoView({block: 'nearest'}); } catch (e) { bs[idx].scrollIntoView(false); }
+    }
+    function gridMove(dir) {
+      var bs = btns();
+      if (!bs.length) return;
+      if (idx < 0) { show(0); return; }
+      var r = bs[idx].getBoundingClientRect();
+      var best = -1, bestScore = 1e9;
+      for (var n = 0; n < bs.length; n++) {
+        var q = bs[n].getBoundingClientRect();
+        var dy = q.top - r.top;
+        if (dir < 0 && dy > -4) continue;
+        if (dir > 0 && dy < 4) continue;
+        var score = Math.abs(q.left - r.left) + Math.abs(dy) * 0.1;
+        if (score < bestScore) { bestScore = score; best = n; }
+      }
+      if (best >= 0) show(best); else show(idx + dir);
+    }
+    function activate() { var bs = btns(); if (idx >= 0 && bs[idx]) bs[idx].click(); }
+    function back() { location.href = "/bagagwakot/relapse-menu/"; }
+    document.addEventListener('keydown', function (ev) {
+      if (ev.target === ipInput) return;
+      if (ev.key === 'ArrowDown') { gridMove(1); ev.preventDefault(); }
+      else if (ev.key === 'ArrowUp') { gridMove(-1); ev.preventDefault(); }
+      else if (ev.key === 'ArrowRight') { show(idx + 1); ev.preventDefault(); }
+      else if (ev.key === 'ArrowLeft') { show(idx - 1); ev.preventDefault(); }
+      else if (ev.key === 'Enter' && idx >= 0) { ev.preventDefault(); activate(); }
+      else if (ev.key === 'Backspace' || ev.key === 'Escape' || ev.key === 'Esc') { ev.preventDefault(); back(); }
+    });
+    var last = {};
+    setInterval(function () {
+      if (!navigator.getGamepads) return;
+      var gps = navigator.getGamepads();
+      for (var g = 0; g < gps.length; g++) {
+        var gp = gps[g]; if (!gp) continue;
+        var now = Date.now();
+        var pressed = function (i) { return gp.buttons[i] && gp.buttons[i].pressed; };
+        function once(name, fn) { if (!last[name] || now - last[name] > 220) { last[name] = now; fn(); } }
+        if (pressed(13)) once('d', function () { gridMove(1); });
+        if (pressed(12)) once('u', function () { gridMove(-1); });
+        if (pressed(15)) once('r', function () { show(idx + 1); });
+        if (pressed(14)) once('l', function () { show(idx - 1); });
+        if (pressed(0)) once('x', activate);
+        if (pressed(1)) once('o', back);
+      }
+    }, 60);
+  })();
+
+  function generateQR() {
+    var url = location.origin + '/bagagwakot/payloads/';
+    document.getElementById('qr-url').textContent = url;
+    var container = document.getElementById('qr-canvas');
+    if (typeof QRCode === 'undefined') {
+      container.textContent = url;
+      return;
+    }
+    new QRCode(container, {
+      text: url,
+      width: 72,
+      height: 72,
+      colorDark: '#000000',
+      colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.L
+    });
+  }
+})();
+</script>
+</body>
+</html>

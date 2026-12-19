@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>relapse</title>
+<style>
+*{box-sizing:border-box}
+body{background:#050807;color:#3dff8e;font-family:monospace;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:1em;overflow:hidden}
+canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.75}
+body>*:not(canvas):not(.dim){position:relative;z-index:1}
+h1{font-size:clamp(2.6em,9vw,4.6em);font-weight:600;letter-spacing:.55em;margin:0 0 .1em;padding-left:.55em;text-shadow:0 0 18px rgba(61,255,142,.55)}
+.sub{font-size:.85em;color:#1a5c38;letter-spacing:.08em;margin-bottom:.5em}
+a{display:block;margin-top:1.2em;padding:.8em 2.5em;border:1px solid #3dff8e;border-radius:10px;color:#3dff8e;text-decoration:none;font:inherit;font-size:1.3em;letter-spacing:.3em;text-align:center;background:rgba(61,255,142,.04)}
+a:hover,a:focus{background:#3dff8e;color:#031007;outline:none}
+a.dim{position:fixed;bottom:12px;left:12px;z-index:2;margin:0;font-size:.75em;padding:.4em 1.2em;border-color:#1a5c38;color:#1a5c38;letter-spacing:.15em;opacity:.5}
+a.dim:hover,a.dim:focus{background:#1a5c38;color:#050807;opacity:1}
+label{display:flex;align-items:center;gap:.6em;margin-top:1em;cursor:pointer;font-size:.8em;color:#1a5c38;letter-spacing:.06em}
+label input{display:none}
+.tk{position:relative;width:36px;height:20px;background:rgba(61,255,142,.1);border:1px solid #1a5c38;border-radius:10px;flex-shrink:0}
+.tk::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#1a5c38;transition:left .15s}
+input:checked+.tk{border-color:#3dff8e}
+input:checked+.tk::after{left:18px;background:#3dff8e}
+#st{margin-top:1.5em;font-size:.85em;color:#1a5c38;min-height:1.2em}
+#st.ok{color:#3dff8e}
+</style>
+</head>
+<body>
+<canvas id="r"></canvas>
+<h1>RELAPSE</h1>
+<span class="sub">Play has limits.</span>
+<a id="jb" href="/bagagwakot/payloads/?jb=wobkot">JAILBREAK</a>
+<a id="pl" href="/bagagwakot/payloads/">PAYLOADS</a>
+<a class="dim" href="/bagagwakot/relapse/">LEGACY</a>
+<label><input type="checkbox" id="cb"><span class="tk"></span>AUTOLDR</label>
+<div id="st"></div>
+<script>
+var jb=document.getElementById('jb'),cb=document.getElementById('cb'),st=document.getElementById('st');
+/* http-force redirect removed: GitHub Pages is HTTPS-only and this would infinite-loop */
+try{if(localStorage.getItem('autoldr')==='1')cb.checked=true}catch(e){}
+cb.onchange=function(){jb.href=cb.checked?'/bagagwakot/payloads/?jb=autoldr':'/bagagwakot/payloads/?jb=wobkot';try{localStorage.setItem('autoldr',cb.checked?'1':'0')}catch(e){}};
+if(cb.checked)jb.href='/bagagwakot/payloads/?jb=autoldr';
+fetch('http://127.0.0.1:9021/',{mode:'no-cors',cache:'no-store'}).then(function(){st.textContent='[+] already jailbroken';st.className='ok'}).catch(function(){});
+var cv=document.getElementById('r'),cx=cv.getContext('2d'),C="アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789<>+*",S=16,co,dr;
+function rs(){cv.width=innerWidth;cv.height=innerHeight;co=Math.ceil(cv.width/S);dr=[];for(var i=0;i<co;i++)dr[i]=Math.random()*-cv.height/S}
+rs();onresize=rs;
+(function f(){cx.fillStyle='rgba(5,8,7,0.09)';cx.fillRect(0,0,cv.width,cv.height);cx.font=S+'px monospace';for(var i=0;i<co;i++){var y=dr[i]*S;cx.fillStyle=Math.random()<.05?'#7dffb0':'#1a6e3c';cx.fillText(C[(Math.random()*C.length)|0],i*S,y);dr[i]=y>cv.height&&Math.random()>.975?0:dr[i]+1}requestAnimationFrame(f)})();
+</script>
+</body>
+</html>
