@@ -100,7 +100,11 @@ a.btn:active{-webkit-transform:translateY(0);transform:translateY(0)}
       })
       .catch(function(){
         clearTimeout(probeTimer);
-        location.replace('/bagagwakot/wobkot/?return=payloads');
+        // HTTPS (GitHub Pages): the http probe to :9021 is blocked as mixed
+        // content, so elfldr can't be verified here. Must NOT auto-navigate back
+        // into /wobkot/ -- re-running the exploit on an already-jailbroken console
+        // crashes it (CE-108262-9 / SCE_SHELL_UTIL_ERROR_SYSTEM_CRASH). Just stay.
+        subtitle.textContent = 'Jailbreak should be active. (Can\u2019t verify elfldr from an HTTPS page \u2014 payload sending needs an HTTP host.)';
       });
   } else {
     modeTag.textContent = 'REMOTE';
