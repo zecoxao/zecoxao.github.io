@@ -90,6 +90,15 @@ async function main() {
 
   await load_script('src/kernel.js');
   await kernel_main();
+
+  // HTTPS Pages can't fetch http://127.0.0.1:9021 from the browser (mixed
+  // content), so send payloads over a real socket from the jailbroken process.
+  try {
+    await load_script('src/sender.js?v=1');
+    await sender_main();
+  } catch (e) {
+    logger.error('payload menu: ' + ((e && e.message) || e));
+  }
 }
 
 logger.init();
