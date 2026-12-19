@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <title>PS5 Galberik Userland</title>
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+
+      #console {
+        height: 100%;
+        margin: 0;
+        padding: 20px;
+        font-size: 12px;
+        overflow: auto;
+        box-sizing: border-box;
+        font-family: 'Lucida Console', 'Courier New', 'Menlo', monospace;
+        background-color: #131416;
+        color: #c1c2c5;
+      }
+    </style>
+  </head>
+  <body>
+    <pre id="console"></pre>
+    <!-- POC plan selection. payload.js is the clean base chain; probes are
+         selected explicitly for a probe session. -->
+    <script>
+      window.PAIR_VARIANT = '1700';
+      // probe582: namedobj 557/558 qualification (steps 0a-0d).  Zero-lethal by
+      // construction: create/delete/re-create of our own handles; the 573 oracle
+      // is OFF by default (window.P582_ORACLE=1 re-enables).
+      // ABI CORRECTED 2026-12-13: both syscalls take DIRECT arguments
+      // (557(name,value,cmd) / 558(id,cmd)). The previous revision passed a
+      // struct pointer, which is why every delete returned ESRCH. Verify the
+      // very first beacon after a boot: R15 must read del0=0 (not -1).
+      // P582_LIMIT=1 for the spray smoke, 6 = full.
+      // 23 rounds: R0 calibrate, R1..R14 spray (200), R15 0b, R16..R19 0c
+      // (130 deletes in 4 chunks — one round would blow the 0x1800 ROP budget),
+      // R20 0d oracle, R21/R22 readback.  POC_ROUNDS here is overwritten by the
+      // payload (it sets globalThis.POC_ROUNDS from P582_LIMIT at load).
+      // (Previous: probe580, CVE-2026-127762 state confusion under concurrency —
+      // FIN_WAIT_2 socket -> shutdown twice -> T1 loops listen(A), T2 loops
+      // shutdown(A,SHUT_RDWR), main delivers the peer FIN. Panic-tolerant.)
+      // probe583: zone-32 quarantine / slot-reuse test (2026-12-14, exp #34).
+      // Answers: does a freed namedobj record become immediately reusable?
+      // FAST_REUSE => OQ1's cheapest groom (free then realloc into the hole)
+      //              is viable. DEFERRED => it is not, and the zone-128
+      //              quarantine result applies to zone 32 after all.
+      // Rounds are declared by the payload from window.P583_LIMIT
+      // (1 = calibrate only, 2 = through the A/B test, 3 = full + fill spray).
+      // window.P583_LIMIT = 3;
+      // window.POC_SCRIPT = 'payload.probe583.js';
+      // probe585 (DONE, revision 9): long names with arbitrary non-NUL non-'/'
+      // bytes are accepted; NAME_MAX >= 91 confirmed on hardware.
+      // window.POC_SCRIPT = 'payload.probe585.js';
+      // probe586 (DONE, 4 runs): header-model probe. Its four runs each
+      // eliminated one hypothesis (zeroed header -> BAD-TAG; bad index ->
+      // TYPE-INVALID; wrong table address -> TYPE-INVALID; corrected header ->
+      // BAD-TAG, which was AMBIGUOUS because 0x800d0203 has 27 emitting sites).
+      // window.POC_SCRIPT = 'payload.probe586.js';
+      // probe587 (ACTIVE) — SELF-DIAGNOSING header probe (#123).
+      // Instead of one header per boot, it sends the same read command FOUR
+      // times with headers that each violate exactly one check, then compares
+      // the statuses:
+      //   all four identical  -> HEADER-NOT-CONSULTED (failure is downstream:
+      //                          record lookup or storage), which resolves the
+      //                          ambiguity that cost probe586 four boots
+      //   statuses differ     -> HEADER-CONSULTED, and which mutation moved
+      //                          which status names the check directly
+      // READS ONLY: 0x1e, 0x19 x4, 0x1b. No write command is issued.
+      // Rounds are declared by the payload itself (6).
+      // window.POC_SCRIPT = 'payload.probe587.js';
+      // probe588 (ACTIVE) — regmgr at a length BELOW the pre-dispatch gate.
+      // #125 decoded the gate: len < 0x801 bypasses it entirely; at >= 0x801 the
+      // handler applies a command-dependent test (0x1a..0x1d need < 0x819, all
+      // others a bitmap {0x20,0x28,0x2c,0x2f,0x36,0x3c,0x3e,0x40}) and refuses
+      // with 0x800d0208. probe586/587 used 0x818, so 0x1e and 0x19 were refused
+      // pre-dispatch and never reached the registry at all.
+      // R0 is a deliberate CONTROL at 0x818 (expected refusal) so both sides of
+      // the boundary appear in one log and a wrong gate model is obvious.
+      // READS ONLY: 0x1e, 0x19, 0x1b. No write command is issued.
+      // Rounds are declared by the payload itself (4).
+      // window.POC_SCRIPT = 'payload.probe588.js';
+      // probe589 (ACTIVE) — the header differential (#123/#127).
+      // probe588 confirmed the pre-dispatch gate and showed 0x19 now returns
+      // 0x800d0203 POST-dispatch instead of 0x800d0208 PRE-dispatch, so it does
+      // reach the registry code. #123 warns 0x800d0203 has 27 emitting sites, so
+      // this probe asks whether the HEADER is the variable: three rounds of
+      // cmd 0x19 at the known-good length 0x800 differing ONLY in the header
+      //   A valid tag 0x63 | B invalid tag | C valid, different tag 0x6c
+      // plus a trailing 0x1e control that must still return SUCCESS, otherwise
+      // the differential is declared untrustworthy.
+      //   statuses differ    -> HEADER-IS-THE-VARIABLE (format can be bisected)
+      //   statuses identical -> HEADER-NOT-THE-VARIABLE (BAD-TAG is downstream)
+      // READS ONLY: 0x19 x3 and 0x1e. No write command is issued.
+      // Rounds are declared by the payload itself (4).
+      // probe590 (ACTIVE) — sweep the registry record lookup id derived inside
+      // 0xd16de0 from request bytes 0..3 XOR table bytes. With t=8/type=0x19 a
+      // valid header can name ANY 32-bit id. cmd 0x19 at len 0x800, 40 ids per
+      // round; any status != 0x800d0203 (lookup miss) means the lookup hit a
+      // record (ACL refusal 0x800d0214/16/1f, key/value error 0x800d0206, or
+      // success). Rounds are declared by the payload itself (~922).
+      // READS ONLY: cmd 0x19. No write command is issued.
+      // window.POC_SCRIPT = 'payload.probe590.js';
+      // window.POC_SCRIPT = 'payload.probe589.js';
+      // probe591 (ACTIVE) — read /system_data/settings/sysreg.010 via open/
+      // lseek/read syscalls and dump the first 3 chunks (hex beacons P591D) so
+      // the registry record IDs/format become visible.
+      // window.POC_SCRIPT = 'payload.probe591.js';
+      // probe592 (ACTIVE) — path mapping for sysreg file + kernel VA read test.
+      // window.POC_SCRIPT = 'payload.probe592.js';
+      // probe593 (ACTIVE) — getdirentries on sandbox root + BigInt kernel-VA read test.
+      // window.POC_SCRIPT = 'payload.probe593.js';
+      // probe594 (ACTIVE) — list sandbox subdirs + socketpair kernel-VA copyin test.
+      // window.POC_SCRIPT = 'payload.probe594.js';
+      // probe595 (ACTIVE) — test 7,224 public regmgr keys (debug_menu first).
+      // window.POC_SCRIPT = 'payload.probe595.js';
+      // probe596 (ACTIVE) — non-destructive write-ACL sweep + read value dump.
+      // window.POC_SCRIPT = 'payload.probe596.js';
+      // probe597 (ACTIVE) — extra/hidden SHELLUI keys ACL + NP_env read + cmd gate scan.
+      // window.POC_SCRIPT = 'payload.probe597.js';
+      // probe598 (ACTIVE) — VFS bypass listing of protected webkit/system dirs + read config files.
+      // window.POC_SCRIPT = 'payload.probe598.js';
+      // probe599 (ACTIVE) — diagnose shell/webbrowser getdirentries EINVAL + fstat fd type.
+      // window.POC_SCRIPT = 'payload.probe599.js';
+      // probe600 (ACTIVE) — empty-dir/path-policy readdir test + shell/web file create.
+      // window.POC_SCRIPT = 'payload.probe600.js';
+      // probe601 (ACTIVE) — read shell/webbrowser directory data via read(2).
+      // window.POC_SCRIPT = 'payload.probe601.js';
+      // probe602 (ACTIVE) — parse full shell/webbrowser directory via read(2).
+      // window.POC_SCRIPT = 'payload.probe602.js';
+      // probe603 (ACTIVE) — full 0x7802xxxx DEVENV_TOOL hidden-key read+write ACL scan.
+      // window.POC_SCRIPT = 'payload.probe603.js';
+      // probe604 (ACTIVE) — R4 free_stack anon gate/free check via mprotect refault.
+      // window.POC_SCRIPT = 'payload.probe604.js';
+      // probe605 (ACTIVE) — R4 free_stack with socketpair handshake (race-free).
+      // window.POC_SCRIPT = 'payload.probe605.js';
+      // probe606 (ACTIVE) — free_stack with mprotect + MADV_DONTNEED refault controls.
+      // window.POC_SCRIPT = 'payload.probe606.js';
+      // probe607 (ACTIVE) — SCM_RIGHTS sanity + IPC partial-frame kqueue fd pass (no exit yet).
+      // window.POC_SCRIPT = 'payload.probe607.js';
+      // probe608 (ACTIVE) — SCM_RIGHTS correct 64-bit cmsg layout + nonblocking IPC send.
+      // window.POC_SCRIPT = 'payload.probe608.js';
+      // probe609 (ACTIVE) — stale GPU PTE physical-page UAF: control + kernel-stack reclaim read.
+      // window.POC_SCRIPT = 'payload.probe609.js';
+      // probe610 (ACTIVE) — stale GPU PTE read with nanosleep-parked threads + nonzero samples.
+      // window.POC_SCRIPT = 'payload.probe610.js';
+      // probe611 (ACTIVE) — stale GPU PTE: control then COW/free+90 threads+DMA in one ROP batch.
+      // window.POC_SCRIPT = 'payload.probe611.js';
+      // probe612 (ACTIVE) — stale GPU PTE: 16 victim pages + 128-thread single-batch reclaim.
+      // window.POC_SCRIPT = 'payload.probe612.js';
+      // probe613 (ACTIVE) — stale GPU PTE: 16 pages + 80 threads with per-thread result + timing diagnostics.
+      // window.POC_SCRIPT = 'payload.probe613.js';
+      // probe614 (DONE) — stale GPU PTE: container/domain alignment test; all 80 threads came from kstack cache (kptr=0).
+      // probe615 (DONE) — 180 threads (cache exhausted) still kptr=0; container mismatch suspected.
+      // probe616 (DONE) — first post-free fault got B on p0/p15; ambiguous whether shm2 or A reclaimed.
+      // probe617 (DONE) — anon A reclaimed all 16 stale shm pages -> A and shm share a container.
+      // probe618 (DONE) — 180 threads default shm: kptr=0, pages reused by non-kernel data.
+      // probe619 (DONE) — 400 threads default shm: kptr=0, all 16 pages reused by non-kernel data;
+      // kstacks are in container10 while shm/anon pages are container0.
+      // probe620 (DONE) — DST all zero after zeroDST2 + DMA: munmap clears GPU PTE.
+      // probe621 (DONE) — mmap2 extra=1 moved A to another container (submitRead=0, DST PAT): container10 works.
+      // probe622 (DONE) — mmap2 extra=1 with PROT_GPU_R rejected (EINVAL); need container10 map with GPU bits.
+      // probe623 (DONE) — mmap flag 0x8000 + GPU_R maps into non-container0 (container10), so GPU_R likely masked.
+      // probe624 (DONE) — V0 0x8000+GPU_R faulted/dead; V1 DMA untested alone (submit later EAGAIN).
+      // probe625 (DONE) — after reboot: q35=3/q13=2, submit=0, normal anon V1 DMA read B (32768).
+      // probe626 (DONE) — 100 socketpairs+100 opens did not reclaim freed container0 pages (all PAT); fd leak pre=311.
+      // probe627 (DONE) — 32MiB C10 fault: all 16 freed pages stolen by WebKit/JSC heap (c10=0, kptr=0).
+      // probe628 (DONE) — 64 freed pages: 56 PAT, 7 zero, 1 random; C10 faults allocated no container0 PV chunks.
+      // probe629 (DONE) — pipe2(687) works; pipe write pages are container0 (4 of 16 stale pages = 0x43 marker).
+      // probe630 (DONE) — shm2 prefault 64MiB OK; remap+fault didn't create PV chunks in container0 (c10=0).
+      // probe631 (DONE) — 128MiB/64MiB container10 pre-fault starved GC (submit EAGAIN); no result.
+      // probe632 (DONE) — GPU submit=0 after reboot; pre-fault 128MiB C0 + fault 16MiB C10: c10=0/kptr=0; closeGc added.
+      // probe633 (DONE) — 8x shm2 map/fault + post-free 9th: c10=0/kptr=0; 31 PAT untouched, 33 background/zero pages.
+      // probe634 (PREPARED) — 16x shm2 map/fault in R1 + post-free 17th map/fault (unrun).
+      // probe635 (DONE) — 128 select threads shared stack: thrOk=128 marker set; 15 zero pages, 1 PAT, kptr=0.
+      // probe636 (DONE) — 64 select threads per-thread stacks: thrOk=64; 1 PAT, 1 TLS page, rest zero; kptr=0.
+      // probe637 (DONE) — dual victim groups; file mmap2 extra=1 EINVAL (non-anon requires extra=0),
+      //                     stage arena overflow at 128 threads (fixed to 64), run aborted before R2.
+      // probe638 (DONE) — container10 ACTIVE: control C mprotect GPU_R DMA read pat=2048; mmap2 extra=1 A pat=0
+      //                     (mprotect strips GPU bits on container10 entry => thread stacks domain10 cannot reclaim container0 pages).
+      // probe639 (DONE) — setgroups(65000/20000) + sysarch(4) both EINVAL/EPERM; container0 kmem trigger not reached.
+      // probe640 (DONE) — LATEGPUW GPU write confirmed (GPU readback 0x42 all 16 pages, CPU check 0x42);
+      //                     mdbg_service cmd8/cmd10 sequence hung the round (no R4 beacon).
+      // probe641 (DONE) — dup2(1400) failed EPERM; open-based growth hit EMFILE at ~1025 fds
+      //                     (maxfilesperproc=0x401 caps filedesc table at 0xC048 bytes < 64 KiB).
+      // probe642 (DONE) — blockpool_open(653) 0x410b0 buffer uses flags 0x8102 -> container10, no reclaim.
+      // probe643 (DONE) — delayed /dev/gc open worked (gc=5, sub=0) but PT root page missed victims
+      //                     (pt=0,kptr=0,pat=20480,zero=109866,other=726); dynlib=-1/ENOENT.
+      // probe644 (DONE) — two single anon page faults reclaimed p0/p15 (t42=4096, pat=14 pages, zero=0).
+      // probe645 (DONE) — mincore(0xc80000000) was -1 at R0 but 0 after GPU-mmapped R1, before gc_open:
+      //                     vmid/gbase_gvmsw_open is triggered by GPU-prot mmap/mprotect; submit same-round
+      //                     bug used gcFd=-1 (EBADF).
+      // probe646 (DONE, implementation_failed) — mapped P/DST/CMD plain RW, then mprotect adding GPU_R
+      //                     triggered vmid after free (mcB=-1->mcM=0), but writable-from-start mapping did
+      //                     not free the 16 victims (all PAT remained).
+      // probe647 (DONE) — reproduce probe644 free recipe without GPU prot: stale PTE must exist before free;
+      //                     delayed mprotect/root allocation missed (gbase root pages are preallocated at boot).
+      // probe648 (DONE, hypothesis_disproven) — /dev/hmd2_image open failed on WebContent (0x8a721003);
+      //                     fallback netgetsockinfo's 0x7a800 M_ZERO reclaim worked (13/16 pages zero, 3 stolen by background).
+      // probe649 (DONE, hypothesis_disproven) — 380 prefill + 100 post-free pipe2: all calls ok,
+      //                     control pat=65536; post-free stale pages 28 PAT + 4 zero, kptr=0/ncand=0
+      //                     (100 post pipes likely satisfied from UMA bucket cache, no fresh slab).
+      // probe650 (DONE, hypothesis_disproven) — all 496 pipe2 post-free: all ok, control pat=65536;
+      //                     stale pages pat=0/zero=60568/other=4968/kptr=0/ncand=0, so UMA slabs reused cached capacity.
+      // probe651 (DONE, hypothesis_disproven) — 500 prefill + 40 post same round: all 32 stale pages stayed PAT
+      //                     (pat=65536,zero=0,kptr=0): no post-free pipe allocation reused victims.
+      // probe652 (DONE, hypothesis_disproven) — 580 prefill + 428 post in same round: 28 pages stayed PAT,
+      //                     4 victim pages overwritten with zero/WebKit data; kptr=0/ncand=0 -> pool0 FIFO head
+      //                     still had older free pages ahead of freshly freed victims.
+      // probe653 (DONE, hypothesis_disproven) — pre-drain 2048 shm2 writes + free + 428 post pipes: 26 pages PAT,
+      //                     6 pages overwritten with zero/low pointer data; kptr=0/ncand=0. Pipe zone cache was already
+      //                     grown to 36 slabs by probe652's 1008-pipe peak, so no new pipe slab page post-free.
+      // probe654 (DONE, hypothesis_disproven) — SCM_RIGHTS 3x250 held + verified 32MiB drain; R7 560 pipes still
+      //                     saw all 32 pages overwritten with zero/WebKit data (kptr=0): cached pipe slots still absorbed early pipes.
+      // probe655 (DONE, hypothesis_disproven) — 1500 held + 500 post + verified drain: all 32 pages became zero/WebKit
+      //                     data (kptr=0). Probe654 itself had peaked at 1758 live pipes, so 264 cached slots remained.
+      // probe656 (DONE, hypothesis_disproven) — 2250 held + verified drain + 64 victims: 48 pages overwritten zero/WebKit,
+      //                     16 stayed PAT; still no pipe slab pointers (kptr=0). Held pipe slots not producing post-free slabs.
+      // probe657 (DONE, hypothesis_disproven) — socketpair 500 pairs: all 64 victims zero/cert, kptr=0/ncand=0;
+      //                     socket zone cache had absorbed all allocations or background beat slab pages.
+      // probe658 (DONE, hypothesis_disproven) — 10 kqueues x 900 EVFILT_TIMER knotes; kevOk=4/10
+      //                     (3600 knotes created, then kq_calloutmax limit), all 64 victims zero/cert, kptr=0.
+      // probe659 (FAILED setup) — 400-kqueue attempt exceeded RLIMIT_KQUEUES (kqlast=-1, kqOk=0);
+      //                     early stop then R2 scanned unmapped DST and crashed WebContent.
+      // probe660 (DONE, kptr=0) — V=390 valid kqueues, D=307, 239,460 READ+WRITE knotes; all
+      //                     kevOk=390/390; 5 PAT + 59 zero/other victims, kptr=0 (FIFO backlog >1870 pages).
+      // probe661 (DONE, inconclusive) — V=4 only (leaked kqcnt from probe660), 4800 knotes;
+      //                     32MiB anon filler read reclaimed all 64 victims (fill=32768); raw kptr=25344 was
+      //                     q.kqRes -1 values copied from stage span, not kernel pointers.
+      // probe662 (DONE, inconclusive) — V=48 only, D=560 (53,760 knotes, ~420 pages); clean filler
+      //                     reclaim 43 victims (fill=88064), 21 background, kptr=0; R5 closed all fds.
+      // probe663 (DONE, inconclusive) — kill183=0, V=121, D=570 (137,940 knotes, ~1077 pages);
+      //                     filler reclaimed 62 victims (fill=126976), 2 background, kptr=0; R5 close slow.
+      // probe664 (CANCELLED) — redesigned before run: distinct socketpairs instead of dup fds.
+      // probe665 (DONE, kptr=0) — V=390, F=610 distinct sockets, 475,800 knotes (~3717 pages);
+      //                     all 64 victims were pure 0x4343 filler (fill=131072), kptr=0 -> L>3717 or container mismatch.
+      // probe666 (DONE, kptr=0) — testVN=-1 (combined VNODE/READ/WRITE on /dev/zero failed); socket
+      //                     fallback repeated 475,800 knotes -> all 64 victims pure filler, kptr=0.
+      // probe667 (DONE, implementation_failed) — dual-container probe aborted at R2: mmap(477) flag 0x200000 EINVAL;
+      //                       container10 needs mmap2(725) extra=1 and masks GPU prot bits.
+      // probe668 (DONE, hypothesis_disproven) — 475,800 knotes still missed 64 victims (all filler); static root cause:
+      //                       single-page UMA slabs use page_alloc -> VM_FREEPOOL_DIRECT (pool1), victims DEFAULT (pool0).
+      // probe669 (DONE, inconclusive) — 8 blockpool_open calls reclaimed all 64 victim chunks with
+      //                     pointer/zero data, but no bpoolfd signature and no RMW (static: bpoolfd
+      //                     malloc flags 0x8102 has bit15 set -> container10 kmem e640 when active).
+      // probe671 (DONE, verified #208) — captured 4096-slot fdtable base chunk via stale GPU PTE,
+      //                     swapped zeroFd/demoFd file* pointers with GPU DMA write (rb=1, swapped=1).
+      // probe672 (DONE, verified #211) — dup-grown fdtable 4096->8192->16384; retired 8192 table
+      //                     tail pointer leaked table A KVA 0xffffff800dfdc000 and p24 chunk KVA.
+      // probe673 (DONE, implementation_failed) — 64 victims, dup growth; table A base cap0x2000
+      //                     was victim pg28 but A tail page was not a victim, so no KVA leak.
+      // probe674 (DONE, implementation_failed) — 256 victims but free happened R7 before JS round;
+      //                     JS user faults consumed/interleaved victims; no cap8k/16k/tail found.
+      // probe675 (DONE, implementation_failed) — two 64-page victim shms freed in same round as
+      //                     growth, but table A/B base/tail still not on victim pages (mixing/noise).
+      // probe676 (DONE, inconclusive #215) — 256x2 victims same-round free leaked tableA KVA
+      //                     (c1tails p36=0xffffff800dfdc000) but tableB base cap0x4000 not on P2.
+      // probe677 (DONE, implementation_failed) — free at R9 start (82 dups before tableA)
+      //                     still left tableA tail non-victim in that run (c1tails empty).
+      // probe678 (DONE, verified #217) — immediate-before-growth free leaked tableA KVA
+      //                     (0xffffff800dfdc000) and live tableB entry chunk; fake file in p24 at
+      //                     K=0xffffff800e03c100; candidate sweep hit fd2048; F_GETFL=0x12345678.
+      // probe679 (DONE, implementation_failed) — RTM slide leak 0x6e80000 and fake file hit
+      //                     (fd342) worked, but fake flags 0x12345678 low2=0 made ioctl fget fail
+      //                     EBADF (gotRead=0, err=9).
+      // probe680 (DONE, inconclusive #222) — RTM slide leak repeated but table A tail missed again.
+      // probe681 (DONE, inconclusive #223) — 64MiB drain before free did not fix 25-chunk
+      //                     table A tail victim coverage; RTM slide leak repeated 0x6e80000.
+      // probe680 (DONE, verified #226) — arbitrary 4-byte read: ioctl(hit,0x4004a101)
+      //                     returned low32(tableA base) readOk=1; cleanup8234 VERDICT238.
+      // probe684 (DONE, impl_failed #230) — both tail and tb found, but tbOff=0x8 maps chunk0
+      //                     to fd0 and candidate filter fd>=13 excluded hit; sweep all zero.
+      // probe685 (DONE, impl_failed #231) — full chain reached hit=1024 and fcntl both
+      //                     fake files worked, but fchmod returned EPERM(1) because target
+      //                     uid field k24+0x78 was0 vs WebContent cr_uid=1 (non-owner path).
+      // probe686 (DONE, inconclusive #233) — attempt2 had tail + tableB base victim
+      //                     (c2cap16k=0) but high-pg entry-path sweep all0; uid fix untested.
+      // probe687 (DONE, verified #234) — fchmod/shm_chmod constrained write verified:
+      //                     fchmod(hit6486,0x1ab) wrote u16 0x1ab to wrTarget, ioctl read back 427.
+      // probe688 (DONE, verified #237) — leaked f_cred from zeroFd file+0x10, patched cr_svuid,
+      //                     seteuid/setuid succeeded: getuid=euid=0; setgid immediate EPERM (gid1).
+      // probe689 (DONE, impl_failed #239) — false tail p215 0xfffff9f0e9000000 z1842
+      //                     crashed console at R16; P689 attempt1 missed tail.
+      // probe690 (DONE, verified #241) — FULL ROOT: uidR/euidR/gidR/egidR=0 rootFinal=1
+      //                     (slide0x46c90000, base path hit14, cred0xffffa14b19c33000).
+      // probe691 (DONE, inconclusive #244) — root reproduced; fchown still EPERM because
+      //                     cap0x2ab checks cred+0x60 bit62 which is clear.
+      // probe692 (DONE, inconclusive #245) — root reproduced; measured crossVal=0x48,
+      //                     capsLo=0, capsHi=0x20000380 (bit62 clear), preCred=0x38e50000;
+      //                     standard fchmod target cred+4 failed because cred-4!=uid0.
+      // probe693 (DONE, inconclusive #256) — hit/root; alt-chmod P f_data=cred+0x63 set
+      //                     cap62 on old q.cred (fchmodAlt=0, capsHi=0x60000380), but
+      //                     fchown still EPERM because setuid/seteuid/setgid copy cred.
+      // probe694 (DONE, verified #260) — hit6144; pre-escalation altUid/svuid48/cap62 all0,
+      //                     capHiSet=0x60000380, rootFinal=1; fchown wrote full u32
+      //                     0x11223344/0x55667788 (wOk=1) and zeroed both (wzOk=1); cleanup8234.
+      // Run the 14.00 ELF loader release chain, including its Debug Settings write.
+      window.POC_SCRIPT = 'payload.probe730.js';
+      // window.POC_ROUNDS = 23;
+      // window.POC_SCRIPT = 'payload.probe582.js';
+      // window.POC_ROUNDS = 8;
+      // window.POC_SCRIPT = 'payload.probe580.js';
+      // APNG probe mode is closed; base chain is the default.
+      window.APNG_PROBE = false;
+      window.APNG_GROOM = false;
+    </script>
+    <!-- Cache-bust the entry point: the Guide caches repeated asset URLs. -->
+    <script>
+      if (window.APNG_PROBE) {
+        window.location.replace(window.APNG_GROOM ? 'probe_apng_groom.html' : 'probe_apng_rgb.html');
+      } else {
+        (function () {
+          const script = document.createElement('script');
+          script.src = 'src/main.js?v=' + Date.now();
+          script.async = false;
+          document.body.appendChild(script);
+        })();
+      }
+    </script>
+  </body>
+</html>
