@@ -19007,6 +19007,8 @@ function makeRpc(worker) {
                     markQuiet("JB" + stepNum + "-RES", raw.slice(0, 800));
                     failMsg = alreadyPatched
                         ? "step 1: kernel already patched (27/27) -- full restart (cold boot) required"
+                        : (out && typeof out.HALTED === "string")
+                        ? "step 1 stopped safely: " + out.HALTED
                         : "step " + stepNum + " (" + label + "): gate failed";
                     allStagesOk = false;
                     break;
@@ -19668,12 +19670,7 @@ function makeRpc(worker) {
         const PRE_SUSPEND_MS = params.has("presleep")
             ? parseInt(params.get("presleep"), 10) : 15;
 
-        // Default on (like ?wide): the second aio_multi_delete only commits
-        // once tcp_state has left ESTABLISHED, i.e. the worker's first delete
-        // has actually entered the socket teardown. This rejects too-early
-        // suspends that would double-free a still-live entry and panic. Pass
-        // ?strict=0 to fall back to the looser poll_err+worker-in-delete gate.
-        const STRICT_TCP = params.get("strict") !== "0";
+        const STRICT_TCP = params.get("strict") === "1";
         const YIELD_CAP = params.has("yields")
             ? parseInt(params.get("yields"), 10) : 64;
 

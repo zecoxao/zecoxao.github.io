@@ -175,6 +175,21 @@ let allDone = false,
     const { key, off } = offsetsFor(navigator.userAgent);
     mark("FW", key || "(not a PS4 UA)");
     if (!off) {
+      /* 7.00-9.60: psfree-lapse (js/chain_psfree.js + js/psfree/bundle.js).
+         offsetsFor has no rows for these -- the psfree bundle carries its
+         own per-firmware offsets and embedded kpatch. 9.00-9.60 are
+         advertised in index.html; 7.00-8.52 run via ?force=1 only. */
+      const PSFREE_FW = {
+        700: 1, 701: 1, 702: 1, 750: 1, 751: 1, 755: 1,
+        800: 1, 801: 1, 803: 1, 850: 1, 852: 1,
+        900: 1, 903: 1, 904: 1, 950: 1, 951: 1, 960: 1,
+      };
+      const psfreeNum = key ? parseInt(key.replace(".", ""), 10) : 0;
+      if (PSFREE_FW[psfreeNum]) {
+        mark("PSFREE", "fw=" + key + " -> js/chain_psfree.js (psfree+lapse)");
+        await import("./chain_psfree.js");
+        return;
+      }
       state("no offsets for this firmware", "bad");
       return;
     }

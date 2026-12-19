@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# 14.02 + 14.04 (rev 5)
+# 9.00-9.60 psfree + i18n (rev 9: goldhen v2.4b19 trial on 13.02-14.04)
 
 ./
 index.html
@@ -10,6 +10,9 @@ load.html?payload=goldhen
 load.html?payload=goldhen&log=1
 rpc_worker.js
 js/jb.js
+js/i18n.js
+js/chain_psfree.js
+js/psfree/bundle.js
 js/afterglow.js
 js/chain_afunix.js
 js/chain_lapse.js
@@ -26,6 +29,8 @@ bin/hen_1404.bin
 bin/goldhen.bin
 bin/goldhen_1402.bin
 bin/goldhen_1404.bin
+bin/goldhen_9xx.bin
+bin/hen_legacy.bin
 bin/patches/1001.bin
 bin/patches/1100.bin
 bin/patches/1150.bin
