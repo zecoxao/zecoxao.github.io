@@ -300,8 +300,8 @@
       // probe694 (DONE, verified #260) — hit6144; pre-escalation altUid/svuid48/cap62 all0,
       //                     capHiSet=0x60000380, rootFinal=1; fchown wrote full u32
       //                     0x11223344/0x55667788 (wOk=1) and zeroed both (wzOk=1); cleanup8234.
-      // Run the 14.00 ELF loader release chain, including its Debug Settings write.
-      window.POC_SCRIPT = 'payload.probe730.js';
+      // probe749 (ACTIVE) — probe748 + syscall649 fw-version diagnostic + elfldr-1360 14.00 runtime offset compatibility patch.
+      window.POC_SCRIPT = 'payload.probe749.js';
       // window.POC_ROUNDS = 23;
       // window.POC_SCRIPT = 'payload.probe582.js';
       // window.POC_ROUNDS = 8;
