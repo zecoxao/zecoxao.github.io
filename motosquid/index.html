@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-    <title>PS5 Galberik Userland</title>
+    <title>Inkjet — PS5 14.00–14.10 Jailbreak Launcher</title>
     <style>
       html,
       body {
@@ -12,8 +12,108 @@
         margin: 0;
       }
 
+      body {
+        display: flex;
+        flex-direction: column;
+        background-color: #131416;
+        color: #c1c2c5;
+      }
+
+      #inkjet {
+        padding: 18px 20px 14px;
+        background: linear-gradient(180deg, #1b1f24 0%, #15181c 100%);
+        border-bottom: 1px solid #2c343d;
+        font-family: 'Lucida Console', 'Courier New', 'Menlo', monospace;
+      }
+
+      #inkjet .brand {
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        color: #7ee0ff;
+        text-shadow: 0 0 14px rgba(126, 224, 255, 0.35);
+      }
+
+      #inkjet .sub {
+        margin-top: 3px;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #748391;
+      }
+
+      #status {
+        margin-top: 12px;
+        font-size: 13px;
+        color: #d8dee4;
+        min-height: 1.4em;
+      }
+
+      #status.ok { color: #8ff0a4; }
+      #status.err { color: #ff8b8b; }
+      #status.busy { color: #ffd479; }
+
+      #actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 12px;
+        flex-wrap: wrap;
+      }
+
+      #actions button,
+      #payloads button {
+        min-width: 160px;
+        padding: 12px 22px;
+        border: 1px solid #3c7c93;
+        border-radius: 6px;
+        background: #17333d;
+        color: #d9f6ff;
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        cursor: pointer;
+      }
+
+      #actions button:hover:not(:disabled),
+      #payloads button:hover:not(:disabled) {
+        background: #214a58;
+      }
+
+      #actions button:focus,
+      #payloads button:focus {
+        outline: 2px solid #7ee0ff;
+        outline-offset: 2px;
+      }
+
+      #actions button:disabled,
+      #payloads button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+
+      #btn-hen {
+        border-color: #4d8a57;
+        background: #1c3a24;
+        color: #d8ffd9;
+      }
+
+      #btn-hen:hover:not(:disabled) {
+        background: #275435;
+      }
+
+      #payloads {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+
+      [hidden] { display: none !important; }
+
       #console {
-        height: 100%;
+        flex: 1 1 auto;
+        min-height: 0;
         margin: 0;
         padding: 20px;
         font-size: 12px;
@@ -26,6 +126,16 @@
     </style>
   </head>
   <body>
+    <div id="inkjet">
+      <div class="brand">INKJET</div>
+      <div class="sub">Kraken Jailbreak Chain · PS5 14.00–14.10</div>
+      <div id="status">Ready — press Jailbreak to start the probe.</div>
+      <div id="actions">
+        <button id="btn-jailbreak" type="button" autofocus>Jailbreak</button>
+        <button id="btn-hen" type="button" hidden disabled>Load HEN</button>
+      </div>
+      <div id="payloads" hidden></div>
+    </div>
     <pre id="console"></pre>
     <!-- POC plan selection. payload.js is the clean base chain; probes are
          selected explicitly for a probe session. -->
@@ -300,8 +410,8 @@
       // probe694 (DONE, verified #260) — hit6144; pre-escalation altUid/svuid48/cap62 all0,
       //                     capHiSet=0x60000380, rootFinal=1; fchown wrote full u32
       //                     0x11223344/0x55667788 (wOk=1) and zeroed both (wzOk=1); cleanup8234.
-      // probe722 (ACTIVE) — probe721 with unique slot flags in bits8-15 (FREAD/FWRITE intact).
-      window.POC_SCRIPT = 'payload.probe722.js';
+      // probe757 (ACTIVE) — stock elfldr v0.28 outer: native 14.00 kernel offsets + v0.27/28 elfldr_spawn (breakat libkernel+15, eboot main_offset 63) + separate socksrv spawn for stable port 9021.
+      window.POC_SCRIPT = 'payload.probe757.js';
       // window.POC_ROUNDS = 23;
       // window.POC_SCRIPT = 'payload.probe582.js';
       // window.POC_ROUNDS = 8;
@@ -309,6 +419,16 @@
       // APNG probe mode is closed; base chain is the default.
       window.APNG_PROBE = false;
       window.APNG_GROOM = false;
+      window.INKJET_UI = true;
+      (function () {
+        const q = new URLSearchParams(window.location.search);
+        if (typeof window.AUTO_JAILBREAK === 'undefined') {
+          window.AUTO_JAILBREAK = q.get('auto') === '1';
+        }
+        if (typeof window.HEN_AUTO_LOAD === 'undefined') {
+          window.HEN_AUTO_LOAD = q.get('auto_hen') === '1' || q.get('auto') === '1';
+        }
+      })();
     </script>
     <!-- Cache-bust the entry point: the Guide caches repeated asset URLs. -->
     <script>
