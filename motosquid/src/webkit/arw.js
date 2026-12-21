@@ -1873,8 +1873,15 @@ function run_preplaced_graph(idx, plan) {
     send_beacon_sync('STAGE_DEC1', 'len=' + (decoded_1 ? decoded_1.length : -1));
     weak_ref = decoded_1 && decoded_1.length === 16 ? read_uint32(decoded_1, 0) : 0;
     weak_face = decoded_1 && decoded_1.length === 16 ? read_qword(decoded_1, 8) : 0;
-    if (weak_ref < 1 || weak_ref > 0x100000 || weak_face < 0x1000000000 || weak_face > 0x1002000000 || weak_face % 8 !== 0)
+    if (weak_ref < 1 || weak_ref > 0x100000 || weak_face < 0x1000000000 || weak_face > 0x1002000000 || weak_face % 8 !== 0) {
+      try {
+        send_beacon_sync(
+          'STAGE_WEAK',
+          `branch=${plan.branch}|idx=${idx}|cal=${plan.cal_index}|ptr=0x${hex64(loc[2].payload)}|len=${decoded_1 ? decoded_1.length : -1}|ref=0x${('00000000' + (weak_ref >>> 0).toString(16)).slice(-8)}|face=0x${hex64(weak_face)}|raw=${decoded_1 ? hex_bytes(decoded_1) : 'none'}`,
+        );
+      } catch (ignore_weak_beacon) {}
       throw new Error('WEAKPTR_SHAPE_FIRST');
+    }
 
     read_target_2 = weak_face + 0x10;
     const tail2 = split_tail_dash(read_target_2);

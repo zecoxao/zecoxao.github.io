@@ -23,10 +23,16 @@ const OFFSETS = {
   wk_pop_r9_ret: 0x80536,
   wk_store_rax_ret: 0x385af,
   wk_pop_rsp_ret: 0xa1488,
+  // Shared with 14.00: NKWebKit LOAD segments are byte-identical, and the
+  // libkernel build matches (LK_PROBE errno 0x890). Required by boot.js.
+  wk_mov_rax_ptr_rdi: 0x9b7e7,
+  wk_mov_rdi_rax: 0x205b80b,
+  wk_mov_rdx_rax: 0x2431255,
   wk_errno_got: 0x3352240,
   wk_strerror_got: 0x3352260,
   lk_errno: 0xf890,
   lk_close: 0x1c500,
+  lk_umtx_op: 0x1d740,
   lk_notify: 0x49a0,
   lc_strerror: 0x0, // unused: libc_strerror is read from wk_strerror_got
 };

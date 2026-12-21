@@ -1,0 +1,131 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>MarHEN Loader</title>
+<style>
+html, body { margin: 0; padding: 0; background: #111; color: #fff; font-family: sans-serif; height: 100%; overflow: hidden; }
+#status { position: fixed; top: 0; left: 0; right: 0; padding: 18px 24px; font-size: 22px; z-index: 100; background: #222; border-bottom: 2px solid #444; }
+#status.firing { border-color: #f90; }
+#status.success { background: #1a4a1a; border-color: #0f0; }
+#status.fail { border-color: #f33; }
+#attempt { color: #f90; font-weight: bold; }
+#msg { margin-left: 16px; font-size: 16px; color: #aaa; }
+#frame-wrap { position: fixed; top: 64px; left: 0; right: 0; bottom: 0; }
+#frame-wrap iframe { width: 100%; height: 100%; border: none; }
+</style>
+</head>
+<body>
+<div id="status" class="firing">
+  <span id="label">MarHEN</span>
+  <span id="attempt">#1</span>
+  <span id="msg">Firing...</span>
+</div>
+<div id="frame-wrap" id="fw"></div>
+
+<script>
+var MAX_ATTEMPTS = 8;
+var TIMEOUT_MS = 120000;
+var RETRY_DELAY_MS = 4000;
+var attempt = 0;
+var timer = null;
+var done = false;
+var frame = null;
+
+function setStatus(cls, msg) {
+  var el = document.getElementById('status');
+  el.className = cls;
+  document.getElementById('msg').textContent = msg;
+}
+
+function destroyFrame() {
+  if (timer) { clearTimeout(timer); timer = null; }
+  var wrap = document.getElementById('frame-wrap');
+  if (frame) {
+    try { frame.src = 'about:blank'; } catch(e) {}
+    try { wrap.removeChild(frame); } catch(e) {}
+    frame = null;
+  }
+  /* clear any remaining refs */
+  wrap.innerHTML = '';
+}
+
+function fire() {
+  if (done) return;
+  attempt++;
+  if (attempt > MAX_ATTEMPTS) {
+    setStatus('fail', 'No hit after ' + MAX_ATTEMPTS + ' attempts. Close Guide, reopen, try again.');
+    return;
+  }
+  document.getElementById('attempt').textContent = '#' + attempt;
+  setStatus('firing', 'Firing...');
+
+  destroyFrame();
+
+  var wrap = document.getElementById('frame-wrap');
+  frame = document.createElement('iframe');
+  frame.src = 'index.html?r=' + Date.now();
+  frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+  wrap.appendChild(frame);
+
+  /* timeout: if no result in TIMEOUT_MS, assume crash/miss */
+  timer = setTimeout(function() {
+    if (done) return;
+    setStatus('fail', 'Attempt #' + attempt + ' timed out. Retrying in ' + (RETRY_DELAY_MS/1000) + 's...');
+    destroyFrame();
+    setTimeout(fire, RETRY_DELAY_MS);
+  }, TIMEOUT_MS);
+}
+
+/* listen for messages from the exploit iframe */
+window.addEventListener('message', function(ev) {
+  if (done) return;
+  var d = ev.data;
+  if (!d) return;
+
+  if (d === 'marhen_success' || (typeof d === 'object' && d.type === 'marhen' && d.status === 'success')) {
+    done = true;
+    if (timer) { clearTimeout(timer); timer = null; }
+    document.getElementById('attempt').textContent = '#' + attempt;
+    setStatus('success', 'JAILBROKEN! Install .pkg from USB via Debug Settings.');
+  }
+
+  if (d === 'marhen_miss' || (typeof d === 'object' && d.type === 'marhen' && d.status === 'miss')) {
+    if (timer) { clearTimeout(timer); timer = null; }
+    setStatus('fail', 'Miss on attempt #' + attempt + '. Retrying in ' + (RETRY_DELAY_MS/1000) + 's...');
+    destroyFrame();
+    setTimeout(fire, RETRY_DELAY_MS);
+  }
+});
+
+/* also poll the iframe for the verdict beacon in case postMessage isn't wired */
+setInterval(function() {
+  if (done || !frame) return;
+  try {
+    var win = frame.contentWindow;
+    if (!win || !win.document) return;
+    /* check if the page shows a verdict or the notification text */
+    var body = win.document.body;
+    if (!body) return;
+    var text = body.textContent || body.innerText || '';
+    if (text.indexOf('Jailbroken') >= 0 || text.indexOf('JBRK') >= 0 || text.indexOf('HOME') >= 0) {
+      done = true;
+      if (timer) { clearTimeout(timer); timer = null; }
+      setStatus('success', 'JAILBROKEN! Install .pkg from USB via Debug Settings.');
+    }
+    if (text.indexOf('Close Guide') >= 0 || text.indexOf('Miss.') >= 0) {
+      if (timer) { clearTimeout(timer); timer = null; }
+      setStatus('fail', 'Miss on attempt #' + attempt + '. Retrying in ' + (RETRY_DELAY_MS/1000) + 's...');
+      destroyFrame();
+      setTimeout(fire, RETRY_DELAY_MS);
+    }
+  } catch(e) { /* cross-origin, ignore */ }
+}, 3000);
+
+/* start */
+fire();
+</script>
+</body>
+</html>

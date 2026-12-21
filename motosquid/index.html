@@ -300,8 +300,8 @@
       // probe694 (DONE, verified #260) — hit6144; pre-escalation altUid/svuid48/cap62 all0,
       //                     capHiSet=0x60000380, rootFinal=1; fchown wrote full u32
       //                     0x11223344/0x55667788 (wOk=1) and zeroed both (wzOk=1); cleanup8234.
-      // probe757 (ACTIVE) — stock elfldr v0.28 outer: native 14.00 kernel offsets + v0.27/28 elfldr_spawn (breakat libkernel+15, eboot main_offset 63) + separate socksrv spawn for stable port 9021.
-      window.POC_SCRIPT = 'payload.probe757.js';
+      // probe722 (ACTIVE) — probe721 with unique slot flags in bits8-15 (FREAD/FWRITE intact).
+      window.POC_SCRIPT = 'payload.probe722.js';
       // window.POC_ROUNDS = 23;
       // window.POC_SCRIPT = 'payload.probe582.js';
       // window.POC_ROUNDS = 8;
