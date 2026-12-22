@@ -411,7 +411,8 @@
       //                     capHiSet=0x60000380, rootFinal=1; fchown wrote full u32
       //                     0x11223344/0x55667788 (wOk=1) and zeroed both (wzOk=1); cleanup8234.
       // probe757 (ACTIVE) — stock elfldr v0.28 outer: native 14.00 kernel offsets + v0.27/28 elfldr_spawn (breakat libkernel+15, eboot main_offset 63) + separate socksrv spawn for stable port 9021.
-      window.POC_SCRIPT = 'payload.probe757.js';
+      // Host may inject window.POC_SCRIPT before this script to select an experimental probe.
+      if (typeof window.POC_SCRIPT !== 'string' || !window.POC_SCRIPT) window.POC_SCRIPT = 'payload.probe757.js';
       // window.POC_ROUNDS = 23;
       // window.POC_SCRIPT = 'payload.probe582.js';
       // window.POC_ROUNDS = 8;

@@ -94,7 +94,7 @@ async function main() {
   if (!GEOMETRY.calibrated) {
     logger.info(`geometry: placeholder values for ${FW_VERSION}`);
   }
-  if (FW_VERSION === '14.10' && globalThis.POC_SCRIPT === 'payload.probe757.js') {
+  if (FW_VERSION === '14.10' && (globalThis.POC_SCRIPT === 'payload.probe757.js' || globalThis.POC_SCRIPT === 'payload.probe757.exp.js')) {
     globalThis.POC_SCRIPT = 'payload.probe1410.js';
     logger.info('firmware 14.10: selecting payload.probe1410.js');
   }
@@ -136,8 +136,11 @@ const inkjet = {
   payloads: null,
   running: false,
   jailbroken: false,
+  attempted: false,
   henBusy: false,
   henPollTimer: null,
+  stateTimer: null,
+  hostState: null,
   progress: null,
 };
 
@@ -208,6 +211,76 @@ function inkjetReport(tag, data) {
 function inkjetSetProgress(on) {
   if (!inkjet.progress) inkjet.progress = document.getElementById('inkjet-progress');
   if (inkjet.progress) inkjet.progress.classList.toggle('on', !!on);
+}
+
+function inkjetApplyHostState(state) {
+  if (!state || typeof state.jailbroken !== 'boolean') return;
+  inkjet.hostState = state;
+  if (inkjet.running) return;
+  if (state.jailbroken) {
+    inkjet.jailbroken = true;
+    if (inkjet.jailbreakBtn) {
+      inkjet.jailbreakBtn.disabled = true;
+      inkjet.jailbreakBtn.textContent = 'Jailbreak active';
+    }
+    if (inkjet.henBtn) {
+      inkjet.henBtn.hidden = false;
+      if (!inkjet.henBusy) {
+        inkjet.henBtn.disabled = false;
+        inkjet.henBtn.textContent = (state.hen_running || state.shellui) ? 'Reload HEN' : 'Load HEN';
+      }
+    }
+    if (inkjet.henBusy) return;
+    if (state.shellui) {
+      inkjetSetStatus('Jailbreak already active — HEN is running. Back out to Home to show the Toolbox.', 'ok');
+    } else if (state.hen_running) {
+      inkjetSetStatus('Jailbreak already active — HEN daemon is up but ShellUI/Toolbox is not connected yet. Back out to Home and wait, or press Reload HEN.', 'busy');
+    } else {
+      const hs = state.hen_status || {};
+      const fresh = hs.updated && (Date.now() / 1000 - hs.updated) < 120;
+      if (fresh && hs.state && hs.state !== 'idle' && hs.state !== 'live' && hs.message) {
+        inkjetSetStatus(hs.message, (hs.state === 'failed' || hs.state === 'stalled') ? 'err' : 'busy');
+      } else {
+        inkjetSetStatus('Jailbreak already active — press Load HEN.', 'ok');
+      }
+    }
+    return;
+  }
+  if (!inkjet.attempted && !inkjet.henBusy) {
+    if (inkjet.jailbreakBtn) {
+      inkjet.jailbreakBtn.disabled = false;
+      inkjet.jailbreakBtn.textContent = 'Jailbreak';
+    }
+    if (inkjet.henBtn) {
+      inkjet.henBtn.hidden = true;
+      inkjet.henBtn.disabled = true;
+      inkjet.henBtn.textContent = 'Load HEN';
+    }
+    inkjetSetStatus("Ready — press Jailbreak to start the probe.", '');
+  }
+}
+
+function inkjetRefreshState() {
+  return new Promise((resolve) => {
+    if (inkjet.running) { resolve(); return; }
+    try {
+      const xhr = new XMLHttpRequest();
+      xhr.open('GET', '/inkjet/status?t=' + Date.now(), true);
+      xhr.timeout = 4000;
+      xhr.onload = function () {
+        try {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            const state = JSON.parse(xhr.responseText || '{}');
+            inkjetApplyHostState(state);
+          }
+        } catch (ignore_state) {}
+        resolve();
+      };
+      xhr.onerror = function () { resolve(); };
+      xhr.ontimeout = function () { resolve(); };
+      xhr.send();
+    } catch (ignore_xhr) { resolve(); }
+  });
 }
 
 function inkjetSetHenBusy(busy) {
@@ -382,6 +455,7 @@ function inkjetLoadHen() {
 async function inkjetStartJailbreak() {
   if (inkjet.running || inkjet.jailbroken) return;
   inkjet.running = true;
+  inkjet.attempted = true;
   if (inkjet.jailbreakBtn) inkjet.jailbreakBtn.disabled = true;
   if (inkjet.henBtn) { inkjet.henBtn.hidden = true; inkjet.henBtn.disabled = true; }
   inkjetSetStatus('Running jailbreak exploit — keep this page open…', 'busy');
@@ -400,7 +474,8 @@ async function inkjetStartJailbreak() {
       if (globalThis.HEN_AUTO_LOAD === true) setTimeout(inkjetLoadHen, 250);
     } else {
       const verdict = result && result.verdict ? result.verdict : 'unknown';
-      inkjetSetStatus(`Jailbreak failed (${verdict}) — close and reopen User's Guide to retry.`, 'err');
+      const reason = globalThis.PS5_PROBE_MESSAGE || verdict;
+      inkjetSetStatus(`Jailbreak failed (${reason}) — close and reopen User's Guide to retry.`, 'err');
     }
   } catch (error) {
     inkjet.running = false;
@@ -415,9 +490,14 @@ function inkjetInit() {
   inkjet.payloads = document.getElementById('payloads');
   if (inkjet.jailbreakBtn) inkjet.jailbreakBtn.addEventListener('click', inkjetStartJailbreak);
   if (inkjet.henBtn) inkjet.henBtn.addEventListener('click', inkjetLoadHen);
-  if (globalThis.AUTO_JAILBREAK === true) {
-    setTimeout(inkjetStartJailbreak, 50);
-  }
+  inkjetRefreshState().then(() => {
+    if (globalThis.AUTO_JAILBREAK === true && !inkjet.jailbroken) {
+      setTimeout(inkjetStartJailbreak, 50);
+    } else if (globalThis.HEN_AUTO_LOAD === true && inkjet.jailbroken && !inkjet.henBusy && !(inkjet.hostState && inkjet.hostState.shellui)) {
+      setTimeout(inkjetLoadHen, 50);
+    }
+  });
+  inkjet.stateTimer = setInterval(inkjetRefreshState, 4000);
 }
 
 if (document.readyState === 'loading') {
