@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#071522" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <title>ElNino — PS5 14.22 / 14.23 FontRanges native bootstrap</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="intro">
+        <div class="brand-row">
+          <img class="project-logo" src="project-logo.png" alt="ElNino" />
+          <div class="brand-copy">
+            <h1>ElNino</h1>
+            <p class="creators">by <strong>BreadJS</strong> &amp; <strong>Ascend</strong></p>
+            <p class="fw-detect" id="fw-detect" aria-live="polite" hidden>Detecting firmware…</p>
+          </div>
+        </div>
+        <div class="credits-area">
+          <div class="credits" aria-label="Credits">
+            <p><strong>SSN (Jaden Miller)</strong> — Gave us userland R/W</p>
+            <p><strong>TFujiwara</strong> — Gave NaN subscription for GLM 5.3</p>
+            <p><strong>discodrew</strong> — For using Claude subscription</p>
+          </div>
+          <aside class="community-thanks" aria-label="Community thanks">
+            <strong>UnknownLabs community</strong>
+            <span>Thanks for the ride and the fun calls.</span>
+          </aside>
+        </div>
+      </header>
+
+      <section class="console" aria-label="Jailbreak logs">
+        <div class="console-header">
+          <div class="console-heading">
+            <span class="console-icon" aria-hidden="true">&gt;_</span>
+            <h2>Logs</h2>
+          </div>
+          <span class="console-status"><span class="status-dot" id="status-dot"></span><span id="status-text">Ready</span></span>
+        </div>
+        <div class="log-output" id="log-output" role="log" aria-live="polite" aria-relevant="additions">
+          <pre id="console"></pre>
+        </div>
+        <div class="console-footer"><span>CONSOLE OUTPUT</span><span id="log-count">native bootstrap</span></div>
+      </section>
+
+      <p id="restart-banner" class="restart-banner" role="alert" hidden>
+        &#9888; Something failed &mdash; please <strong>restart your PS5</strong> and reload this page to try again.
+      </p>
+    </main>
+
+    <!-- Native bootstrap: load the modular src/ chain entry. src/main.js loads
+         src/core.js (the logger that writes to #console above) and the rest of the
+         chain, then runs fontranges_main(). All on-screen output goes through #console. -->
+    <script>
+      (function () {
+        const script = document.createElement('script');
+        script.src = 'src/main.js?v=' + Date.now();
+        script.async = false;
+        document.body.appendChild(script);
+      })();
+    </script>
+  </body>
+</html>
