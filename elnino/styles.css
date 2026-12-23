@@ -261,6 +261,18 @@ h2 { margin: 0; font-size: 15px; font-weight: 750; letter-spacing: -0.02em; }
   text-align: center;
 }
 
+.success-banner {
+  margin: 14px 0 0;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: rgba(103, 232, 160, 0.12);
+  border: 1px solid rgba(103, 232, 160, 0.5);
+  color: #67e8a0;
+  font-size: 17px;
+  font-weight: 700;
+  text-align: center;
+}
+
 .empty-state { margin: 0; color: var(--muted); }
 .ellipsis { letter-spacing: 0.1em; }
 .log-entry { display: flex; gap: 15px; margin: 0 0 7px; overflow-wrap: anywhere; }

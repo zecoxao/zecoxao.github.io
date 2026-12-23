@@ -29,7 +29,22 @@ window.onunhandledrejection = function (event) {
 const LOAD_TIMEOUT_MS = 15000;
 const CACHE_TAG = String(Date.now());
 
+// Base URL for the rest of the src/ chain. Derived from where main.js itself
+// was loaded from, so if index.html fell back to the GitHub Pages copy of
+// main.js, its dependencies are pulled from the same origin rather than from
+// the (possibly broken) host the page is served on.
+const CHAIN_BASE = (function () {
+  const self = document.currentScript && document.currentScript.src;
+  // Strip the trailing "src/main.js" (and any query string) to get the root
+  // that contains the src/ directory.
+  const m = self && self.match(/^(.*\/)src\/main\.js(?:\?.*)?$/);
+  return m ? m[1] : '';
+})();
+
 function load_script(src) {
+  if (CHAIN_BASE && src.indexOf('://') === -1) {
+    src = CHAIN_BASE + src;
+  }
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
     const timer = setTimeout(() => {
@@ -119,6 +134,7 @@ async function main() {
     return;
   }
 
+  show_success();
   logger.info(`pid = ${result.verdict}`);
 }
 //#endregion
@@ -141,6 +157,20 @@ function set_status(text) {
   try {
     const t = document.getElementById('status-text');
     if (t) t.textContent = text;
+  } catch (ignore) {}
+}
+
+// Shown once when the chain succeeds: a success banner at the bottom (the green
+// twin of the red restart banner) telling the user the jailbreak is done.
+function show_success() {
+  try {
+    const el = document.getElementById('success-banner');
+    if (el) {
+      el.innerHTML =
+        '\uD83C\uDFC4 <strong>Jailbreak complete!</strong> ElNino rode the wave all the way in &mdash; your PS5 is yours now. Go have some fun. \uD83E\uDD19';
+      el.hidden = false;
+    }
+    set_status('Jailbroken');
   } catch (ignore) {}
 }
 //#endregion
