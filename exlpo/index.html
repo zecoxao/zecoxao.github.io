@@ -1714,7 +1714,7 @@ function run(){
                       acAtt++;
                       if(acCanRetry){ try{ sessionStorage.setItem("x1408s_try",""+acAtt); }catch(e){ acCanRetry=false; } }
                       plog("X1408S-RETRY","attempt="+acAtt);
-                      if(acCanRetry && acAtt<5){ setTimeout(function(){ location.reload(); }, 600); }
+                      if(acCanRetry && acAtt<10){ setTimeout(function(){ location.reload(); }, 600); }
                     }
                     ;
                     return;
@@ -1847,6 +1847,65 @@ window.addEventListener("load", function(){ setTimeout(__go, 1200); }, {once:tru
   window.addEventListener("pagehide", function () {
     sendTail("PAGEHIDE");
   });
+})();
+</script>
+<script>
+/* Stability retry controller (added for reliability).
+   The exploit only auto-reloads on the final kernel-race NOWIN path; every
+   earlier probabilistic dead-end (FontFace-UAF spray miss, base-scan NOMATCH,
+   ABORT, uncaught throw) previously left the page idle, forcing a manual
+   reload. This chains window.plog (so the HUD still runs untouched) and:
+     - fast-reloads on a known terminal failure tag/line, and
+     - reloads if no progress is logged for STALL_MS (catches hangs/crashes),
+   up to CAP total attempts, counted in the same sessionStorage key the
+   exploit already uses. It changes NO exploit, kernel, or webkit logic. */
+(function () {
+  var KEY = "x1408s_try";
+  var CAP = 10;          // max automatic reloads before giving up
+  var STALL_MS = 60000;  // > the longest healthy silent phase (the 0x212000000 page scan)
+  var FAST_MS = 500;     // delay before a fast retry on a known dead-end
+
+  var done = false, reloading = false, lastProgress = Date.now();
+  function attempts() { try { return parseInt(sessionStorage.getItem(KEY) || "0", 10) || 0; } catch (e) { return 0; } }
+  function isTerminal(tag, line) {
+    if (/^X1408S-(NOMATCH|ABORT|FAIL|ERR|RWERR|WORKER-ERR|WORKER-INIT-FAIL)$/.test(tag)) return true;
+    if (/\bMISS\b/.test(line)) return true;   // "X1408S-MISS", "X1408S-S1  MISS fired=..."
+    return false;
+  }
+  function scheduleReload(delay, why) {
+    if (done || reloading) return;
+    var n = attempts();
+    if (n >= CAP) {
+      reloading = true; // stop the watchdog and stop reloading
+      try { var s = document.getElementById("hdr-st"); if (s) { s.textContent = "FAIL"; s.className = "st bad"; } } catch (e) {}
+      try {
+        var l = document.getElementById("log");
+        if (l) { var d = document.createElement("div"); d.className = "bad"; d.textContent = "KEX  gave up after " + n + " attempts (" + why + ") - reboot the console and reopen the page"; l.appendChild(d); l.scrollTop = l.scrollHeight; }
+      } catch (e) {}
+      return;
+    }
+    reloading = true;
+    try { sessionStorage.setItem(KEY, "" + (n + 1)); } catch (e) {}
+    setTimeout(function () { try { location.reload(); } catch (e) {} }, delay);
+  }
+
+  var chained = window.plog;
+  window.plog = function (tag, detail) {
+    try { if (chained) chained(tag, detail); } catch (e) {}
+    var t = String(tag || "");
+    lastProgress = Date.now();
+    if (t === "X1408S-DONE") { done = true; try { sessionStorage.removeItem(KEY); } catch (e) {} return; }
+    if (t === "X1408S-RETRY") { reloading = true; return; } // exploit reloads itself here
+    var line = t + "  " + String(detail == null ? "" : detail);
+    if (isTerminal(t, line)) scheduleReload(FAST_MS, t);
+  };
+
+  setInterval(function () {
+    if (done || reloading) return;
+    if (Date.now() - lastProgress > STALL_MS) scheduleReload(FAST_MS, "stall");
+  }, 2000);
+
+  window.addEventListener("pagehide", function () { reloading = true; }, { once: true });
 })();
 </script>
 </body>
