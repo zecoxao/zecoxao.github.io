@@ -21,6 +21,8 @@ served at the site root.
 
 | Firmware | Status |
 | :------: | :----- |
+| 14.42    | 🟢 Supported |
+| 14.40    | 🟢 Supported |
 | 14.23    | 🟢 Supported |
 | 14.22    | 🟢 Supported |
 | 14.20    | 🟢 Supported |
@@ -38,3 +40,4 @@ served at the site root.
 ## PR Credits
 
 - **n13ldo** — small fixes for 14.00 support
+- **siddhi ^^** — 14.40 and 14.42 support
