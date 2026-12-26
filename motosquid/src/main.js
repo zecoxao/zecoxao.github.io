@@ -134,6 +134,9 @@ const inkjet = {
   jailbreakBtn: null,
   henBtn: null,
   payloads: null,
+  kstuffBtn: null,
+  kstuffBusy: false,
+  kstuffLoaded: false,
   running: false,
   jailbroken: false,
   attempted: false,
@@ -230,6 +233,7 @@ function inkjetApplyHostState(state) {
         inkjet.henBtn.textContent = (state.hen_running || state.shellui) ? 'Reload HEN' : 'Load HEN';
       }
     }
+    inkjetRevealKstuff();
     if (inkjet.henBusy) return;
     if (state.shellui) {
       inkjetSetStatus('Jailbreak already active — HEN is running. Back out to Home to show the Toolbox.', 'ok');
@@ -256,6 +260,7 @@ function inkjetApplyHostState(state) {
       inkjet.henBtn.disabled = true;
       inkjet.henBtn.textContent = 'Load HEN';
     }
+    inkjetHideKstuff();
     inkjetSetStatus("Ready — press Jailbreak to start the probe.", '');
   }
 }
@@ -452,12 +457,106 @@ function inkjetLoadHen() {
   }
 }
 
+// ps5-kstuff-ng (14xx build) — the kernel-support payload / FPKG enabler.
+// motosquid targets PS5 14.00-14.10, so the 14.xx build (kstuff-14xx.elf) is
+// used; the plain kstuff.elf is 13.60-and-below only and the two are NOT
+// interchangeable. It is loaded the same way HEN is: a ?uri request to elfldr/
+// socksrv on 127.0.0.1:9021 (http to 127.0.0.1 is exempt from mixed-content
+// blocking, so it works from https/GitHub). The URL must be an UNCOMPRESSED
+// host — GitHub Pages gzips .elf and elfldr's sceHttp fetch cannot inflate it,
+// so raw.githubusercontent.com is used. Change owner/repo/branch if you fork.
+const KSTUFF_URL =
+  'https://raw.githubusercontent.com/zecoxao/zecoxao.github.io/main/motosquid/payloads/kstuff-14xx.elf';
+
+function inkjetSetKstuffBusy(busy) {
+  inkjet.kstuffBusy = busy;
+  if (inkjet.kstuffBtn) {
+    inkjet.kstuffBtn.disabled = busy || !inkjet.jailbroken;
+    inkjet.kstuffBtn.textContent = busy
+      ? 'Loading kstuff…'
+      : inkjet.kstuffLoaded
+        ? 'Reload kstuff'
+        : 'Load kstuff (FPKG)';
+  }
+}
+
+function inkjetRevealKstuff() {
+  if (inkjet.payloads) inkjet.payloads.hidden = false;
+  if (inkjet.kstuffBtn) {
+    inkjet.kstuffBtn.hidden = false;
+    if (!inkjet.kstuffBusy) inkjet.kstuffBtn.disabled = false;
+  }
+}
+
+function inkjetHideKstuff() {
+  if (inkjet.payloads) inkjet.payloads.hidden = true;
+  if (inkjet.kstuffBtn) {
+    inkjet.kstuffBtn.hidden = true;
+    inkjet.kstuffBtn.disabled = true;
+  }
+}
+
+function inkjetLoadKstuff() {
+  if (!inkjet.jailbroken || inkjet.kstuffBusy) return;
+  let tries = 0;
+  inkjetSetKstuffBusy(true);
+  inkjetSetStatus('Loading kstuff — downloading FPKG enabler on console… please wait.', 'busy');
+
+  function attempt() {
+    tries++;
+    let settled = false;
+    try {
+      const xhr = new XMLHttpRequest();
+      const target = 'http://127.0.0.1:9021/?uri=' + encodeURIComponent(KSTUFF_URL) + '&t=' + Date.now();
+      xhr.open('GET', target, true);
+      xhr.timeout = 120000;
+      xhr.onload = function () {
+        if (settled) return;
+        settled = true;
+        inkjet.kstuffLoaded = true;
+        inkjetSetKstuffBusy(false);
+        inkjetReport('KSTUFF_PULL', `tries=${tries}|status=${xhr.status}|len=${String(xhr.responseText || '').length}`);
+        if (xhr.status >= 200 && xhr.status < 300) {
+          inkjetSetStatus('kstuff sent — FPKG enabler is up. Press Reload kstuff to re-run it.', 'ok');
+        } else {
+          inkjetSetStatus(`Load kstuff returned HTTP ${xhr.status}. Press Reload kstuff to retry.`, 'err');
+        }
+      };
+      xhr.onerror = function () {
+        if (settled) return;
+        settled = true;
+        if (tries < 20) {
+          setTimeout(attempt, 600);
+          return;
+        }
+        inkjetSetKstuffBusy(false);
+        inkjetReport('KSTUFF_PULL', `tries=${tries}|status=error`);
+        inkjetSetStatus('Load kstuff failed to reach socksrv :9021. Press Reload kstuff to retry.', 'err');
+      };
+      xhr.ontimeout = function () {
+        if (settled) return;
+        settled = true;
+        inkjetSetKstuffBusy(false);
+        inkjetReport('KSTUFF_PULL', `tries=${tries}|status=timeout`);
+        inkjetSetStatus('Load kstuff timed out. Press Reload kstuff to retry.', 'err');
+      };
+      xhr.send();
+    } catch (error) {
+      inkjetSetKstuffBusy(false);
+      inkjetSetStatus('Load kstuff error: ' + String((error && error.message) || error), 'err');
+    }
+  }
+
+  attempt();
+}
+
 async function inkjetStartJailbreak() {
   if (inkjet.running || inkjet.jailbroken) return;
   inkjet.running = true;
   inkjet.attempted = true;
   if (inkjet.jailbreakBtn) inkjet.jailbreakBtn.disabled = true;
   if (inkjet.henBtn) { inkjet.henBtn.hidden = true; inkjet.henBtn.disabled = true; }
+  inkjetHideKstuff();
   inkjetSetStatus('Running jailbreak exploit — keep this page open…', 'busy');
   try {
     const result = await main();
@@ -471,6 +570,7 @@ async function inkjetStartJailbreak() {
         inkjet.henBtn.disabled = false;
         try { inkjet.henBtn.focus(); } catch (ignore_focus) {}
       }
+      inkjetRevealKstuff();
       if (globalThis.HEN_AUTO_LOAD === true) setTimeout(inkjetLoadHen, 250);
     } else {
       const verdict = result && result.verdict ? result.verdict : 'unknown';
@@ -488,8 +588,10 @@ function inkjetInit() {
   inkjet.jailbreakBtn = document.getElementById('btn-jailbreak');
   inkjet.henBtn = document.getElementById('btn-hen');
   inkjet.payloads = document.getElementById('payloads');
+  inkjet.kstuffBtn = document.getElementById('btn-kstuff');
   if (inkjet.jailbreakBtn) inkjet.jailbreakBtn.addEventListener('click', inkjetStartJailbreak);
   if (inkjet.henBtn) inkjet.henBtn.addEventListener('click', inkjetLoadHen);
+  if (inkjet.kstuffBtn) inkjet.kstuffBtn.addEventListener('click', inkjetLoadKstuff);
   inkjetRefreshState().then(() => {
     if (globalThis.AUTO_JAILBREAK === true && !inkjet.jailbroken) {
       setTimeout(inkjetStartJailbreak, 50);

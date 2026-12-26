@@ -20,7 +20,7 @@ const payload_map = [
     {"displayTitle": "CheatRunner", "description": "Web-based game cheat trainer. Version v0.18.1", "fileName": "CheatRunner_v0.18.1.elf", "author": "notmaj0r", "version": "v0.18.1"},
     {"displayTitle": "ftpsrv-drakmor", "description": "drakmor's fork of ftpsrv. Version 1.16-ng-stable", "fileName": "ftpsrv-drakmor_1.16-ng-stable.elf", "author": "drakmor", "version": "1.16-ng-stable"},
     {"displayTitle": "garlic-savemgr", "description": "PS5 save decrypt/encrypt/browse utility with embedded web UI. Version v2.0", "fileName": "garlic-savemgr_v2.0.elf", "author": "earthonion", "version": "v2.0"},
-    {"displayTitle": "ps5-kstuff-ng", "description": "Kernel support payload / FPKG enabler. Version v1.05", "fileName": "kstuff-ng_v1.05.elf", "author": "EchoStretch", "version": "v1.05"},
+    {"displayTitle": "ps5-kstuff-ng", "description": "Kernel support payload / FPKG enabler. Version v1.06", "fileName": "kstuff-ng_v1.06.elf", "author": "EchoStretch", "version": "v1.06"},
     {"displayTitle": "Lapy-JB-Daemon", "description": "Standalone homebrew jailbreak daemon for PS5. Version v1.2", "fileName": "Lapy-JB-Daemon_v1.2.elf", "author": "Lapy", "version": "v1.2"},
     {"displayTitle": "PKG-Manager", "description": "Browse and install PKGs from USB, disc, or SMB shares directly on your PS5. Version v1.5.1", "fileName": "PKG-Manager_v1.5.1.elf", "author": "itsPLK", "version": "v1.5.1"},
     {"displayTitle": "pldmgr", "description": "Modern web dashboard to manage, import, and automatically load payloads on your PS5. Version v0.6.5", "fileName": "pldmgr_v0.6.5.elf", "author": "itsPLK", "version": "v0.6.5"},

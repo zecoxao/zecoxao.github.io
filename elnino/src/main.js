@@ -137,26 +137,81 @@ async function main() {
   show_success();
   logger.info(`pid = ${result.verdict}`);
 
-  // Chain is done and elfldr is up on 127.0.0.1:9021. Auto-load the Payload
-  // Manager the same way the working button does: a TOP-LEVEL NAVIGATION to
-  // elfldr's ?uri endpoint (NOT XHR -- a navigation to http://127.0.0.1 is not
-  // mixed-content-blocked, so this works from https/GitHub too). elfldr
-  // downloads + spawns pldmgr itself. We wait a moment so elfldr has bound 9021.
+  // Chain is done and elfldr is up on 127.0.0.1:9021.
+  //
+  // Startup order (per kstuff-ng v1.06): load ps5-kstuff-ng FIRST as the
+  // kernel-support payload / FPKG enabler, THEN the Payload Manager for
+  // everything else. elfldr's ?uri endpoint downloads + spawns each ELF.
+  //
+  // ElNino targets 14.00-14.23, so the 14.xx build (kstuff-14xx.elf) is used --
+  // the plain kstuff.elf is 13.60-and-below only and the two are NOT
+  // interchangeable. kstuff is loaded over XHR (http://127.0.0.1 is exempt
+  // from mixed-content blocking, so this works from https/GitHub) so the page
+  // stays put while it runs; pldmgr is then reached with a top-level
+  // navigation. Both URLs must point at an UNCOMPRESSED host -- GitHub Pages
+  // (and many CDNs) gzip .elf (Content-Encoding: gzip), which elfldr's sceHttp
+  // fetch cannot inflate (it mallocs the COMPRESSED Content-Length and reads
+  // gzip bytes, so the ELF ends up corrupt/truncated). raw.githubusercontent.com
+  // serves it raw: application/octet-stream, real Content-Length, no gzip, 200
+  // direct (no redirect). Change the owner/repo/branch here if you fork/rename.
+  const ksUrl = 'https://raw.githubusercontent.com/zecoxao/zecoxao.github.io/main/elnino/payloads/kstuff-14xx.elf';
+  const pmUrl = 'https://raw.githubusercontent.com/BreadJS/elnino/main/payloads/pldmgr_v0.6.6.elf';
+
+  // Fire a ?uri load at elfldr over XHR and resolve when it finishes, errors
+  // out (after a few retries while socksrv binds), or times out -- best effort,
+  // so a kstuff hiccup never blocks the Payload Manager that follows it.
+  function elfldr_load(url, label, timeout_ms) {
+    return new Promise((resolve) => {
+      let tries = 0;
+      const dest = 'http://127.0.0.1:9021/?uri=' + encodeURIComponent(url);
+      function attempt() {
+        tries++;
+        let settled = false;
+        const done = (how) => {
+          if (settled) return;
+          settled = true;
+          logger.info(`${label}: ${how}`);
+          resolve();
+        };
+        try {
+          const xhr = new XMLHttpRequest();
+          xhr.open('GET', dest + '&t=' + Date.now(), true);
+          xhr.timeout = timeout_ms || 60000;
+          xhr.onload = () => done(`sent (HTTP ${xhr.status})`);
+          xhr.ontimeout = () => done('timeout — continuing');
+          xhr.onerror = () => {
+            if (settled) return;
+            if (tries < 15) {
+              setTimeout(attempt, 600);
+              return;
+            }
+            done('could not reach elfldr :9021 — continuing');
+          };
+          xhr.send();
+        } catch (e) {
+          done(`error: ${(e && e.message) || e} — continuing`);
+        }
+      }
+      attempt();
+    });
+  }
+
   try {
-    // NOTE: must be an UNCOMPRESSED host. GitHub Pages (and many CDNs) gzip
-    // this .elf (Content-Encoding: gzip), which elfldr's sceHttp fetch cannot
-    // handle -- it mallocs Content-Length (the COMPRESSED size) and reads gzip
-    // bytes, so the ELF is corrupt/truncated. raw.githubusercontent.com serves
-    // it raw: application/octet-stream, real Content-Length, no gzip, 200 direct
-    // (no redirect). Change the owner/repo/branch here if you fork or rename.
-    const pmUrl = 'https://raw.githubusercontent.com/BreadJS/elnino/main/payloads/pldmgr_v0.6.6.elf';
-    const dest = 'http://127.0.0.1:9021/?uri=' + encodeURIComponent(pmUrl);
     logger.info('');
-    logger.info('=== Jailbreak complete — loading PS5 Payload Manager v0.6.6 now… ===');
+    logger.info('=== Jailbreak complete — loading ps5-kstuff-ng (14xx) now… ===');
+    logger.info(`via elfldr: ${ksUrl}`);
+    // Give elfldr a moment to bind :9021, load kstuff, let it settle, then pldmgr.
+    await new Promise((r) => setTimeout(r, 3000));
+    await elfldr_load(ksUrl, 'kstuff-14xx', 60000);
+    await new Promise((r) => setTimeout(r, 2000));
+
+    logger.info('');
+    logger.info('=== Loading PS5 Payload Manager v0.6.6 now… ===');
+    const dest = 'http://127.0.0.1:9021/?uri=' + encodeURIComponent(pmUrl);
     logger.info(`via elfldr: ${dest}`);
-    setTimeout(() => { try { window.location.href = dest; } catch (e) {} }, 3000);
+    setTimeout(() => { try { window.location.href = dest; } catch (e) {} }, 1000);
   } catch (e) {
-    logger.error(`pldmgr autoload: ${(e && e.message) || e}`);
+    logger.error(`payload autoload: ${(e && e.message) || e}`);
   }
 }
 //#endregion
