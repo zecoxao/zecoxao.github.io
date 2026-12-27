@@ -210,8 +210,8 @@ const payload_map = [
         fileName: "nexHEN-PS5.elf",
         author: "ItsJokerZz",
         projectSource: "https://github.com/ItsJokerZz/nexHEN",
-        binarySource: "https://github.com/ItsJokerZz/nexHEN/releases/download/v1.00/nexHEN-PS5.elf",
-        version: "1.00",
+        binarySource: "https://github.com/ItsJokerZz/nexHEN/releases/download/v1.50/nexHEN-PS5.elf",
+        version: "1.50",
         toPort: 9021
     },
     {

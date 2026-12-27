@@ -930,8 +930,13 @@ async function loadPayload(url, preloaded) {
   }
 
   if (!blob.length) { say("[p] " + url + " is empty"); return false; }
-  if (blob[0] !== 0xe9) {
-    say("[p] " + url + " does not start with a jmp -- not a raw payload, refusing");
+  /* Entry is the mapping base either way: a leading e9 is a jmp into the
+     payload (hen.bin), a leading 55 (push rbp) is a payload entered straight
+     at offset 0 -- nexHEN's payload.bin is the latter. Anything else is not a
+     raw payload we know how to enter. */
+  if (blob[0] !== 0xe9 && blob[0] !== 0x55) {
+    say("[p] " + url + " starts with 0x" + blob[0].toString(16)
+        + " -- not a raw payload (expected a leading jmp or prologue), refusing");
     return false;
   }
 

@@ -18,7 +18,7 @@ cd "$(dirname "$0")"
 OUT=cache.appcache
 FILES="index.html jb.html style.css launch.js meme.png
        jb.js core.js mem.js int64.js ps4_offsets.js afterglow.js
-       patchset-1400.bin patchset-1352.bin hen.bin goldhen.bin"
+       patchset-1400.bin patchset-1352.bin hen.bin goldhen.bin nexHEN-PS4.bin"
 
 {
   echo "CACHE MANIFEST"

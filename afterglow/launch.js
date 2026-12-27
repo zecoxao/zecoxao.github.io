@@ -6,6 +6,7 @@
 var TARGET = {
   hen: "log=1&afterglow=run&payload=hen.bin",
   goldhen: "log=1&afterglow=run&mode=goldhen",
+  nexhen: "log=1&afterglow=run&payload=nexHEN-PS4.bin",
 };
 
 var AUTOSTART_SECONDS = 5;
